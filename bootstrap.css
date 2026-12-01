@@ -1284,7 +1284,7 @@ ul.icon-list > li > i {
     color: var(--bs-secondary);
     font-size: 1.5rem !important;
     line-height: 1 !important;
-    gap: .75rem !important;
+    margin-right: .5rem;
 }
 
 .accordion-button:not(.collapsed) i {
