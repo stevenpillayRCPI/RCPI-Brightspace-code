@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- RCPI-BS-Block-Builder.html v1.0.1 (2026-12-08) -->
+<!-- RCPI-BS-Block-Builder.html v1.0.2 (2026-12-08) -->
 <html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -61,6 +61,26 @@
   }
   .component-section {
     margin-bottom: 3rem;
+  }
+
+  /* Unified control bars (v1.0.2): same layout in every section, wraps at any width */
+  .section-header, .component-controls {
+    display: flex; flex-wrap: wrap; align-items: center;
+    justify-content: space-between; gap: 0.25rem 1rem; margin-bottom: 1rem;
+  }
+  .section-header > *, .component-controls > * {
+    margin-top: 0 !important; margin-bottom: 0 !important;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; min-width: 0;
+  }
+  .section-header .btn, .component-controls .btn { margin: 0 !important; }
+  .section-header > :last-child:not(:first-child), .component-controls > :last-child:not(:first-child) { margin-left: auto; justify-content: flex-end; }
+  .item-counter { margin: 0 0 0 0.5rem !important; white-space: nowrap; }
+  @media (max-width: 576px) {
+    .section-header > :last-child:not(:first-child), .component-controls > :last-child:not(:first-child) { margin-left: 0; justify-content: flex-start; }
+  }
+  details.dont-use-group > summary {
+    cursor: pointer; padding: 0.5rem 1rem; border: 2px dotted var(--bs-tertiary);
+    border-radius: 0.5rem; font-weight: 600; color: var(--bs-primary-dark); margin-bottom: 1rem;
   }
 
   .row-controls-sticky {
@@ -253,6 +273,7 @@
 <li>Item</li>
 </ol>
 </div>
+</div>
 <div class="component-section" data-name="Icon Lists">
 <h2>Icon Lists</h2>
 <div class="section-header d-flex justify-content-between align-items-center mb-3">
@@ -265,7 +286,6 @@
 <div class="item-actions"><button class="btn btn-sm btn-outline-primary change-icon">Change Icon</button></div>
 </li>
 </ul>
-</div>
 </div>
 </div>
 <div class="component-section" data-name="Images">
@@ -416,7 +436,7 @@
 <div class="component-section" data-name="Accordions">
 <h2>Accordions</h2>
 <div class="section-header d-flex justify-content-between align-items-center mb-3">
-<div><button class="btn mb-1 btn-success add-item">Add Accordion</button> <button class="btn mb-1 btn-danger remove-item">Remove</button></div>
+<div><button class="btn mb-1 btn-success add-item">Add Accordion</button> <button class="btn mb-1 btn-danger remove-item">Remove Accordion</button></div>
 <div><button class="btn mb-1 btn-secondary copy-transcript-accordion-wysiwyg">Transcript</button> <button class="btn mb-1 btn-secondary copy-wysiwyg">Accordion</button> <button class="btn mb-1 btn-outline-secondary copy-code">Accordion Code</button></div>
 </div>
 <!-- Accordion Container -->
@@ -428,7 +448,7 @@
 <div class="component-section" data-name="Numbered Accordions">
 <h2>Numbered Accordions</h2>
 <div class="section-header d-flex justify-content-between align-items-center mb-3">
-<div><button class="btn mb-1 btn-success add-item">Add Accordion</button> <button class="btn mb-1 btn-danger remove-item">Remove</button></div>
+<div><button class="btn mb-1 btn-success add-item">Add Accordion</button> <button class="btn mb-1 btn-danger remove-item">Remove Accordion</button></div>
 <div><button class="btn mb-1 btn-secondary copy-transcript-accordion-wysiwyg">Transcript</button> <button class="btn mb-1 btn-secondary copy-wysiwyg">Numbered Accordion</button> <button class="btn mb-1 btn-outline-secondary copy-code">Numbered Accordion Code</button></div>
 </div>
 <!-- Numbered Accordion Container -->
@@ -451,7 +471,7 @@
 <div class="component-section mt-5" data-name="Tabs">
 <h2>Tabs</h2>
 <div class="section-header d-flex justify-content-between align-items-center mb-3">
-<div><button class="btn mb-1 btn-success add-item">Add Tab</button> <button class="btn mb-1 btn-danger remove-item">Remove</button></div>
+<div><button class="btn mb-1 btn-success add-item">Add Tab</button> <button class="btn mb-1 btn-danger remove-item">Remove Tab</button></div>
 <div><button class="btn mb-1 btn-secondary copy-wysiwyg">Tabs</button> <button class="btn mb-1 btn-outline-secondary copy-code">Tabs Code</button></div>
 </div>
 <!-- Tabs Container -->
@@ -465,7 +485,7 @@
 <div class="component-section" data-name="Vertical Tabs">
 <h2>Vertical Tabs</h2>
 <div class="section-header d-flex justify-content-between align-items-center mb-3">
-<div><button class="btn mb-1 btn-success add-item">Add Tab</button> <button class="btn mb-1 btn-danger remove-item">Remove</button></div>
+<div><button class="btn mb-1 btn-success add-item">Add Tab</button> <button class="btn mb-1 btn-danger remove-item">Remove Tab</button></div>
 <div><button class="btn mb-1 btn-secondary copy-wysiwyg">Vertical Tabs</button> <button class="btn mb-1 btn-outline-secondary copy-code">Vertical Tabs Code</button></div>
 </div>
 <!-- Vertical Tabs Container -->
@@ -587,6 +607,8 @@
 <div class="timeline-build-list"></div>
 </div>
 </div>
+<details class="dont-use-group mb-5">
+<summary>Not in use: Image Hotspots, Charts, Knowledge Checks (click to expand)</summary>
 <div class="component-section" data-name="Image Hotspots">
 <h2>Image Hotspots (DON'T USE)</h2>
 <div class="section-header d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
@@ -697,6 +719,7 @@
 <div id="wordbankBuilder" class="component-container"></div>
 </div>
 </div>
+</details>
 </div>
 <!-- Toast Notification -->
 <div class="toast-container position-fixed start-50 end-auto p-3" style="top: 10%;">

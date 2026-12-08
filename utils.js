@@ -1,4 +1,4 @@
-// utils.js — v1.3.1 (2026-12-08)
+// utils.js — v1.3.2 (2026-12-08)
 let headerStyle = 0;
 
 // Color Template Functionality
@@ -6901,8 +6901,8 @@ function initializeChartSection() {
     wrap.innerHTML = '<span style="font-size: 1rem;" class="item-counter mx-3">' + cfg.label +
       ': <span class="item-count">0</span></span>';
     var first = header.firstElementChild;
-    header.insertBefore(wrap, first ? first.nextSibling : null);
-    return wrap.firstChild;
+    if (first) first.appendChild(wrap.firstChild); else header.appendChild(wrap.firstChild);
+    return header.querySelector('.item-counter');
   }
 
   function refresh(cfg, scope, container) {
@@ -6955,4 +6955,21 @@ function initializeChartSection() {
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(init, 0); });
   else setTimeout(init, 0);
+})();
+
+// Open the collapsed "Not in use" group when the nav or search targets a section inside it (v1.3.2).
+(function () {
+  function openFor(sec) { var d = sec && sec.closest('details'); if (d) d.open = true; }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('.creator-nav-item');
+    if (!b || !b.dataset.filter) return;
+    openFor(document.querySelector('.component-section[data-name="' + b.dataset.filter + '"]'));
+  }, true);
+  document.addEventListener('input', function (e) {
+    if (e.target.id !== 'componentFilter') return;
+    var t = e.target.value.trim().toLowerCase(); if (!t) return;
+    document.querySelectorAll('details.dont-use-group .component-section[data-name]').forEach(function (s) {
+      if (s.dataset.name.toLowerCase().indexOf(t) !== -1) openFor(s);
+    });
+  }, true);
 })();
