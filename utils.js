@@ -1,4 +1,4 @@
-// utils.js — v1.3.4 (2026-12-08)
+// utils.js — v1.3.5 (2026-12-08)
 let headerStyle = 0;
 
 // Color Template Functionality
@@ -6876,12 +6876,15 @@ function initializeChartSection() {
     { section: 'Flipcards', label: 'Flipcards', count: function (r) { return n(r, '.flip-card-wrapper'); } },
     { section: 'Text Carousels', label: 'Slides', count: function (r) { return n(r, '.carousel-item'); } },
     { section: 'Image Carousels', label: 'Slides', count: function (r) { return n(r, '.carousel-item'); } },
-    { section: 'Tables', label: 'Size', count: function (r) {
+    { section: 'Tables', label: 'Table', count: function (r) {
         var t = r && r.querySelector('table');
         if (!t) return 0;
-        var rows = t.querySelectorAll('tr');
-        var cols = rows.length ? rows[0].children.length : 0;
-        return rows.length + ' rows × ' + cols + ' columns';
+        var top = !!t.querySelector('thead th');
+        var body = t.querySelectorAll('tbody tr');
+        var left = !!(body[0] && body[0].querySelector('th'));
+        var cells = body[0] ? body[0].children.length - (left ? 1 : 0) : 0;
+        var hdr = top && left ? 'both headers' : top ? 'top headers' : left ? 'left headers' : 'no headers';
+        return hdr + ', ' + body.length + ' rows \u00d7 ' + cells + ' cols (excl. headers)';
       } },
     { section: 'Reveal Tables', label: 'Rows', count: function (r) { return n(r, 'tbody > tr'); } },
     { section: 'Click and Reveal', label: 'Reveals', count: function (r) {
