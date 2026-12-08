@@ -1,4 +1,4 @@
-// utils.js — v1.3 (2026-10-12)
+// utils.js — v1.3.1 (2026-12-08)
 let headerStyle = 0;
 
 // Color Template Functionality
@@ -6850,3 +6850,109 @@ function initializeChartSection() {
   wireKcCopy(section, generateChartCode);
   updatePreview();
 }
+
+
+// ---------------------------------------------------------------------------
+// Item counters (v1.3.1): every builder section with add/remove controls shows
+// a live "Current X: n" count. The count is read from the DOM via a
+// MutationObserver, so it stays correct however items are added or removed.
+// ---------------------------------------------------------------------------
+(function () {
+  function n(root, sel) { return root ? root.querySelectorAll(sel).length : 0; }
+  function kids(root, sel) { return root ? root.querySelectorAll(':scope > ' + sel).length : 0; }
+
+  // root: finds the element that holds the items; label: text before the count;
+  // count: returns a number or an HTML string (for rows x columns).
+  var CONFIGS = [
+    { section: 'Icon Lists', label: 'Current items', count: function (r) { return n(r, 'ul.icon-list > li'); } },
+    { section: 'Accordions', label: 'Current accordions', count: function (r) { return n(r, '.accordion-item'); } },
+    { section: 'Numbered Accordions', label: 'Current accordions', count: function (r) { return n(r, '.accordion-item'); } },
+    { section: 'Icon Accordions', label: 'Current accordions', count: function (r) { return n(r, '.accordion-item'); } },
+    { section: 'Tabs', label: 'Current tabs', count: function (r) { return n(r, '.nav-tabs > li, .nav-tabs > .nav-item'); } },
+    { section: 'Vertical Tabs', label: 'Current tabs', count: function (r) { return n(r, '.nav-tabs > li, .nav-tabs > .nav-item'); } },
+    { section: 'Flipcards', label: 'Current flipcards', count: function (r) { return n(r, '.flip-card-wrapper'); } },
+    { section: 'Text Carousels', label: 'Current slides', count: function (r) { return n(r, '.carousel-item'); } },
+    { section: 'Image Carousels', label: 'Current slides', count: function (r) { return n(r, '.carousel-item'); } },
+    { section: 'Tables', label: 'Current size', count: function (r) {
+        var t = r && r.querySelector('table');
+        if (!t) return 0;
+        var rows = t.querySelectorAll('tr');
+        var cols = rows.length ? rows[0].children.length : 0;
+        return rows.length + ' rows × ' + cols + ' columns';
+      } },
+    { section: 'Reveal Tables', label: 'Current rows', count: function (r) { return n(r, 'tbody > tr'); } },
+    { section: 'Click and Reveal', label: 'Current reveals', count: function (r) {
+        return n(r, '.reveal-item');
+      } },
+    { section: 'Timeline', label: 'Current entries', count: function (r) { return kids(r && r.querySelector('.timeline-build-list'), '*'); } },
+    { section: 'Image Hotspots', label: 'Current markers', count: function (r) { return n(r, '.hotspot-marker-list .hotspot-remove'); } },
+    { section: 'Charts', label: 'Current datasets', count: function (r) { return kids(r && r.querySelector('.chart-datasets-list'), '*'); } },
+    { section: 'Knowledge Checks', tool: '#matchBuilder', label: 'Current bins', count: function (r) { return n(r, '.match-bin'); } },
+    { section: 'Knowledge Checks', tool: '#choiceBuilder', label: 'Current options', count: function (r) { return kids(r && r.querySelector('.choice-build-list'), '*'); } },
+    { section: 'Knowledge Checks', tool: '#orderingBuilder', label: 'Current items', count: function (r) { return kids(r && r.querySelector('.ordering-build-list'), '*'); } }
+  ];
+
+  function ensureCounter(cfg, scope, container) {
+    var header = scope.querySelector('.section-header');
+    if (!header) return null;
+    var el = header.querySelector('.item-counter');
+    if (el) return el;
+    var wrap = document.createElement('div');
+    wrap.innerHTML = '<span style="font-size: 1rem;" class="item-counter mx-3">' + cfg.label +
+      ': <span class="item-count">0</span></span>';
+    var first = header.firstElementChild;
+    header.insertBefore(wrap, first ? first.nextSibling : null);
+    return wrap.firstChild;
+  }
+
+  function refresh(cfg, scope, container) {
+    var el = ensureCounter(cfg, scope, container);
+    if (!el) return;
+    var out = el.querySelector('.item-count');
+    var v = cfg.count(container);
+    var txt = String(v);
+    if (out.textContent !== txt) out.textContent = txt;
+  }
+
+  // Matching bins: also show an option count inside each bin.
+  function refreshBinCounters(builder) {
+    builder.querySelectorAll('.match-bin').forEach(function (bin) {
+      var tools = bin.querySelector('.match-bin-tools');
+      if (!tools) return;
+      var el = tools.querySelector('.bin-option-count');
+      if (!el) {
+        el = document.createElement('span');
+        el.className = 'bin-option-count small ms-2';
+        el.setAttribute('contenteditable', 'false');
+        tools.appendChild(el);
+      }
+      var t = 'Options: ' + bin.querySelectorAll('.match-option').length;
+      if (el.textContent !== t) el.textContent = t;
+    });
+  }
+
+  function init() {
+    CONFIGS.forEach(function (cfg) {
+      document.querySelectorAll('.component-section[data-name="' + cfg.section + '"]').forEach(function (section) {
+        var scope = section, container = section.querySelector('.component-container');
+        if (cfg.tool) {
+          container = section.querySelector(cfg.tool);
+          scope = container && container.closest('.kc-tool');
+        }
+        if (!scope || !container) return;
+        var pending = false;
+        function run() {
+          pending = false;
+          refresh(cfg, scope, container);
+          if (cfg.tool === '#matchBuilder') refreshBinCounters(container);
+        }
+        function schedule() { if (!pending) { pending = true; requestAnimationFrame(run); } }
+        run();
+        new MutationObserver(schedule).observe(container, { childList: true, subtree: true });
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(init, 0); });
+  else setTimeout(init, 0);
+})();
