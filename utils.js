@@ -1,4 +1,4 @@
-// utils.js — v1.3.2 (2026-12-08)
+// utils.js — v1.3.4 (2026-12-08)
 let headerStyle = 0;
 
 // Color Template Functionality
@@ -5758,6 +5758,9 @@ function initializeTimelineSection() {
   function rows() { return [].slice.call(builder.querySelectorAll('.timeline-build-item')); }
   while (rows().length < MIN) list.appendChild(makeRow());
   section.querySelector('.timeline-add').addEventListener('click', function () { list.appendChild(makeRow()); });
+  section.querySelector('.timeline-remove-last').addEventListener('click', function () {
+    var r = rows(); if (r.length > MIN) r[r.length - 1].remove();
+  });
   builder.addEventListener('click', function (e) {
     var rem = e.target.closest('.timeline-remove');
     if (rem && rows().length > MIN) rem.closest('.timeline-build-item').remove();
@@ -6510,7 +6513,7 @@ function buildQuickSelectList() {
     // Get all copy buttons for this section
     const allCopyButtons = Array.from(section.querySelectorAll('button[class*="copy-"]'));
     const copyButtons = allCopyButtons.filter(btn => {
-      const text = btn.textContent.trim().toLowerCase();
+      const text = (btn.dataset.label || btn.textContent).trim().toLowerCase();
       return !text.includes('code');
     });
     console.log(`Found ${copyButtons.length} non-code copy buttons in ${sectionName}`);
@@ -6547,7 +6550,7 @@ function buildQuickSelectList() {
       itemDiv.style.margin = '0';
 
       // Button label
-      let btnLabel = copyBtnElem.textContent.trim();
+      let btnLabel = (copyBtnElem.dataset.label || copyBtnElem.textContent).trim();
       if (!btnLabel) btnLabel = `Copy Button ${copyIndex + 1}`;
 
       // Name span with item count only if interactive and not Text and Lists except Icon Lists
@@ -6864,32 +6867,32 @@ function initializeChartSection() {
   // root: finds the element that holds the items; label: text before the count;
   // count: returns a number or an HTML string (for rows x columns).
   var CONFIGS = [
-    { section: 'Icon Lists', label: 'Current items', count: function (r) { return n(r, 'ul.icon-list > li'); } },
-    { section: 'Accordions', label: 'Current accordions', count: function (r) { return n(r, '.accordion-item'); } },
-    { section: 'Numbered Accordions', label: 'Current accordions', count: function (r) { return n(r, '.accordion-item'); } },
-    { section: 'Icon Accordions', label: 'Current accordions', count: function (r) { return n(r, '.accordion-item'); } },
-    { section: 'Tabs', label: 'Current tabs', count: function (r) { return n(r, '.nav-tabs > li, .nav-tabs > .nav-item'); } },
-    { section: 'Vertical Tabs', label: 'Current tabs', count: function (r) { return n(r, '.nav-tabs > li, .nav-tabs > .nav-item'); } },
-    { section: 'Flipcards', label: 'Current flipcards', count: function (r) { return n(r, '.flip-card-wrapper'); } },
-    { section: 'Text Carousels', label: 'Current slides', count: function (r) { return n(r, '.carousel-item'); } },
-    { section: 'Image Carousels', label: 'Current slides', count: function (r) { return n(r, '.carousel-item'); } },
-    { section: 'Tables', label: 'Current size', count: function (r) {
+    { section: 'Icon Lists', label: 'Items', count: function (r) { return n(r, 'ul.icon-list > li'); } },
+    { section: 'Accordions', label: 'Accordions', count: function (r) { return n(r, '.accordion-item'); } },
+    { section: 'Numbered Accordions', label: 'Accordions', count: function (r) { return n(r, '.accordion-item'); } },
+    { section: 'Icon Accordions', label: 'Accordions', count: function (r) { return n(r, '.accordion-item'); } },
+    { section: 'Tabs', label: 'Tabs', count: function (r) { return n(r, '.nav-tabs > li, .nav-tabs > .nav-item'); } },
+    { section: 'Vertical Tabs', label: 'Tabs', count: function (r) { return n(r, '.nav-tabs > li, .nav-tabs > .nav-item'); } },
+    { section: 'Flipcards', label: 'Flipcards', count: function (r) { return n(r, '.flip-card-wrapper'); } },
+    { section: 'Text Carousels', label: 'Slides', count: function (r) { return n(r, '.carousel-item'); } },
+    { section: 'Image Carousels', label: 'Slides', count: function (r) { return n(r, '.carousel-item'); } },
+    { section: 'Tables', label: 'Size', count: function (r) {
         var t = r && r.querySelector('table');
         if (!t) return 0;
         var rows = t.querySelectorAll('tr');
         var cols = rows.length ? rows[0].children.length : 0;
         return rows.length + ' rows × ' + cols + ' columns';
       } },
-    { section: 'Reveal Tables', label: 'Current rows', count: function (r) { return n(r, 'tbody > tr'); } },
-    { section: 'Click and Reveal', label: 'Current reveals', count: function (r) {
+    { section: 'Reveal Tables', label: 'Rows', count: function (r) { return n(r, 'tbody > tr'); } },
+    { section: 'Click and Reveal', label: 'Reveals', count: function (r) {
         return n(r, '.reveal-item');
       } },
-    { section: 'Timeline', label: 'Current entries', count: function (r) { return kids(r && r.querySelector('.timeline-build-list'), '*'); } },
-    { section: 'Image Hotspots', label: 'Current markers', count: function (r) { return n(r, '.hotspot-marker-list .hotspot-remove'); } },
-    { section: 'Charts', label: 'Current datasets', count: function (r) { return kids(r && r.querySelector('.chart-datasets-list'), '*'); } },
-    { section: 'Knowledge Checks', tool: '#matchBuilder', label: 'Current bins', count: function (r) { return n(r, '.match-bin'); } },
-    { section: 'Knowledge Checks', tool: '#choiceBuilder', label: 'Current options', count: function (r) { return kids(r && r.querySelector('.choice-build-list'), '*'); } },
-    { section: 'Knowledge Checks', tool: '#orderingBuilder', label: 'Current items', count: function (r) { return kids(r && r.querySelector('.ordering-build-list'), '*'); } }
+    { section: 'Timeline', label: 'Entries', count: function (r) { return kids(r && r.querySelector('.timeline-build-list'), '*'); } },
+    { section: 'Image Hotspots', label: 'Markers', count: function (r) { return n(r, '.hotspot-marker-list .hotspot-remove'); } },
+    { section: 'Charts', label: 'Datasets', count: function (r) { return kids(r && r.querySelector('.chart-datasets-list'), '*'); } },
+    { section: 'Knowledge Checks', tool: '#matchBuilder', label: 'Bins', count: function (r) { return n(r, '.match-bin'); } },
+    { section: 'Knowledge Checks', tool: '#choiceBuilder', label: 'Options', count: function (r) { return kids(r && r.querySelector('.choice-build-list'), '*'); } },
+    { section: 'Knowledge Checks', tool: '#orderingBuilder', label: 'Items', count: function (r) { return kids(r && r.querySelector('.ordering-build-list'), '*'); } }
   ];
 
   function ensureCounter(cfg, scope, container) {

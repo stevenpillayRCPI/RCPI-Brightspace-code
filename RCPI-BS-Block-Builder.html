@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- RCPI-BS-Block-Builder.html v1.0.2 (2026-12-08) -->
+<!-- RCPI-BS-Block-Builder.html v1.0.5 (2026-12-08) -->
 <html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -63,20 +63,23 @@
     margin-bottom: 3rem;
   }
 
-  /* Unified control bars (v1.0.2): same layout in every section, wraps at any width */
+  /* Unified control bars (v1.0.3): add/remove left, copy/code stacked right, wraps at any width */
   .section-header, .component-controls {
-    display: flex; flex-wrap: wrap; align-items: center;
-    justify-content: space-between; gap: 0.25rem 1rem; margin-bottom: 1rem;
+    display: flex; flex-wrap: wrap; align-items: flex-start;
+    justify-content: space-between; gap: 0.5rem 1rem; margin-bottom: 1rem;
   }
-  .section-header > *, .component-controls > * {
-    margin-top: 0 !important; margin-bottom: 0 !important;
-    display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.5rem; min-width: 0;
+  .section-header > div:not(.copy-stack), .component-controls > div:not(.copy-stack) {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.5rem; min-width: 0; margin: 0 !important;
   }
-  .section-header .btn, .component-controls .btn { margin: 0 !important; }
-  .section-header > :last-child:not(:first-child), .component-controls > :last-child:not(:first-child) { margin-left: auto; justify-content: flex-end; }
-  .item-counter { margin: 0 0 0 0.5rem !important; white-space: nowrap; }
-  @media (max-width: 576px) {
-    .section-header > :last-child:not(:first-child), .component-controls > :last-child:not(:first-child) { margin-left: 0; justify-content: flex-start; }
+  .section-header .btn, .component-controls .btn { margin: 0 !important; white-space: nowrap; }
+  .section-header .btn, .component-controls .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; }
+  .section-header .btn i, .component-controls .btn i { font-size: 1em !important; line-height: 1 !important; color: inherit !important; display: inline-flex; align-items: center; margin: 0 !important; }
+  .copy-stack { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 0.35rem; }
+  .copy-row { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0.35rem; }
+  .item-counter { font-size: 0.9rem; color: #495057; white-space: nowrap; margin: 0 0 0 0.35rem !important; }
+  @media (max-width: 640px) {
+    .copy-stack { margin-left: 0; align-items: flex-start; width: 100%; }
+    .copy-row { justify-content: flex-start; }
   }
   details.dont-use-group > summary {
     cursor: pointer; padding: 0.5rem 1rem; border: 2px dotted var(--bs-tertiary);
@@ -236,8 +239,7 @@
 <div class="component-section" data-name="Text and Lists">
 <h2>Text Columns</h2>
 <div class="section-header d-flex justify-content-between align-items-center mb-3">
-<div class="mt-auto"><button class="btn mb-1 btn-secondary copy-2-col-wysiwyg">2-Column</button> <button class="btn mb-1 btn-secondary copy-3-col-wysiwyg">3-Column</button> <button class="btn mb-1 btn-secondary copy-2-col-no-line-wysiwyg">2-Column No Line</button></div>
-<div class="mt-auto"><button class="btn mb-1 btn-outline-secondary copy-2-col">2-Column Code</button> <button class="btn mb-1 btn-outline-secondary copy-3-col">3-Column Code</button> <button class="btn mb-1 btn-outline-secondary copy-2-col-no-line">2-Column No Line Code</button></div>
+<div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-secondary copy-2-col-wysiwyg" data-label="2-Column" title="Copy: 2-Column" aria-label="Copy: 2-Column"><i class="bi bi-clipboard" aria-hidden="true"></i> 2-Column</button><button class="btn btn-sm btn-secondary copy-3-col-wysiwyg" data-label="3-Column" title="Copy: 3-Column" aria-label="Copy: 3-Column"><i class="bi bi-clipboard" aria-hidden="true"></i> 3-Column</button><button class="btn btn-sm btn-secondary copy-2-col-no-line-wysiwyg" data-label="2-Column No Line" title="Copy: 2-Column No Line" aria-label="Copy: 2-Column No Line"><i class="bi bi-clipboard" aria-hidden="true"></i> 2-Column No Line</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-secondary copy-2-col" data-label="2-Column Code" title="Code: 2-Column Code" aria-label="Code: 2-Column Code"><i class="bi bi-code-slash" aria-hidden="true"></i> 2-Column</button><button class="btn btn-sm btn-outline-secondary copy-3-col" data-label="3-Column Code" title="Code: 3-Column Code" aria-label="Code: 3-Column Code"><i class="bi bi-code-slash" aria-hidden="true"></i> 3-Column</button><button class="btn btn-sm btn-outline-secondary copy-2-col-no-line" data-label="2-Column No Line Code" title="Code: 2-Column No Line Code" aria-label="Code: 2-Column No Line Code"><i class="bi bi-code-slash" aria-hidden="true"></i> 2-Column No Line</button></div></div>
 </div>
 <div class="row wysiwyg-mode">
 <div class="columns-2">
@@ -264,8 +266,7 @@
 </div>
 <h2>Large Number List</h2>
 <div class="section-header d-flex justify-content-between align-items-center mb-3">
-<div class="mt-auto"><button class="btn mb-1 btn-secondary copy-large-number-list-wysiwyg">Large Number List</button></div>
-<div class="mt-auto"><button class="btn mb-1 btn-outline-secondary copy-large-number-list">Large Number List Code</button></div>
+<div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-secondary copy-large-number-list-wysiwyg" data-label="Large Number List" title="Copy: Large Number List" aria-label="Copy: Large Number List"><i class="bi bi-clipboard" aria-hidden="true"></i> Copy</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-secondary copy-large-number-list" data-label="Large Number List Code" title="Code: Large Number List Code" aria-label="Code: Large Number List Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Code</button></div></div>
 </div>
 <div class="row wysiwyg-mode">
 <ol class="large-number">
@@ -277,8 +278,8 @@
 <div class="component-section" data-name="Icon Lists">
 <h2>Icon Lists</h2>
 <div class="section-header d-flex justify-content-between align-items-center mb-3">
-<div class="mt-auto"><button class="btn mb-1 btn-success add-item">Add Icon Item</button> <button class="btn mb-1 btn-danger remove-item">Remove Icon Item</button></div>
-<div class="mt-auto"><button class="btn mb-1 btn-secondary copy-wysiwyg">Icon List</button> <button class="btn mb-1 btn-outline-secondary copy-code">Icon List Code</button></div>
+<div class="mt-auto"><button class="btn btn-sm btn-success add-item" title="Add Icon Item" aria-label="Add Icon Item"><i class="bi bi-plus-lg" aria-hidden="true"></i> Icon Item</button> <button class="btn btn-sm btn-danger remove-item" title="Remove Icon Item" aria-label="Remove Icon Item"><i class="bi bi-dash-lg" aria-hidden="true"></i> Icon Item</button></div>
+<div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-secondary copy-wysiwyg" data-label="Icon List" title="Copy: Icon List" aria-label="Copy: Icon List"><i class="bi bi-clipboard" aria-hidden="true"></i> Copy</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-secondary copy-code" data-label="Icon List Code" title="Code: Icon List Code" aria-label="Code: Icon List Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Code</button></div></div>
 </div>
 <div class="component-container">
 <ul class="icon-list">
@@ -291,16 +292,14 @@
 <div class="component-section" data-name="Images">
 <h2>Images</h2>
 <div class="section-header d-flex justify-content-between align-items-center mb-3">
-<div class="mt-auto"><button class="btn mb-1 btn-secondary copy-image-placeholder-wysiwyg">Image Placeholder</button> <button class="btn mb-1 btn-secondary copy-decorative-image-placeholder-wysiwyg">Decorative Image Placeholder</button></div>
-<div class="mt-auto"><button class="btn mb-1 btn-outline-secondary copy-image-placeholder">Image Placeholder Code</button> <button class="btn mb-1 btn-outline-secondary copy-decorative-image-placeholder">Decorative Image Placeholder Code</button></div>
+<div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-secondary copy-image-placeholder-wysiwyg" data-label="Image Placeholder" title="Copy: Image Placeholder" aria-label="Copy: Image Placeholder"><i class="bi bi-clipboard" aria-hidden="true"></i> Image Placeholder</button><button class="btn btn-sm btn-secondary copy-decorative-image-placeholder-wysiwyg" data-label="Decorative Image Placeholder" title="Copy: Decorative Image Placeholder" aria-label="Copy: Decorative Image Placeholder"><i class="bi bi-clipboard" aria-hidden="true"></i> Decorative Image Placeholder</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-secondary copy-image-placeholder" data-label="Image Placeholder Code" title="Code: Image Placeholder Code" aria-label="Code: Image Placeholder Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Image Placeholder</button><button class="btn btn-sm btn-outline-secondary copy-decorative-image-placeholder" data-label="Decorative Image Placeholder Code" title="Code: Decorative Image Placeholder Code" aria-label="Code: Decorative Image Placeholder Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Decorative Image Placeholder</button></div></div>
 </div>
 <figure class="wysiwyg-mode"><img src="https://placehold.co/1920x1080/EEE/31343C" alt="ALT TEXT NEEDED" class="img-fluid">
 <figcaption>Remember caption and alt text</figcaption>
 </figure>
 <h2>Image Columns</h2>
 <div class="section-header d-flex justify-content-between align-items-center mb-3">
-<div class="mt-auto"><button class="btn mb-1 btn-secondary copy-wide-img-left-col-wysiwyg">Image on Left</button> <button class="btn mb-1 btn-secondary copy-wide-img-col-wysiwyg">Image on Right</button> <button class="btn mb-1 btn-secondary copy-wide-img-left-col-decorative-wysiwyg">Decorative Left</button> <button class="btn mb-1 btn-secondary copy-wide-img-col-decorative-wysiwyg">Decorative Right</button></div>
-<div class="mt-auto"><button class="btn mb-1 btn-outline-secondary copy-wide-img-left-col">Image on Left Code</button> <button class="btn mb-1 btn-outline-secondary copy-wide-img-col">Image on Right Code</button> <button class="btn mb-1 btn-outline-secondary copy-wide-img-left-col-decorative">Decorative Left Code</button> <button class="btn mb-1 btn-outline-secondary copy-wide-img-col-decorative">Decorative Right Code</button></div>
+<div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-secondary copy-wide-img-left-col-wysiwyg" data-label="Image on Left" title="Copy: Image on Left" aria-label="Copy: Image on Left"><i class="bi bi-clipboard" aria-hidden="true"></i> Image on Left</button><button class="btn btn-sm btn-secondary copy-wide-img-col-wysiwyg" data-label="Image on Right" title="Copy: Image on Right" aria-label="Copy: Image on Right"><i class="bi bi-clipboard" aria-hidden="true"></i> Image on Right</button><button class="btn btn-sm btn-secondary copy-wide-img-left-col-decorative-wysiwyg" data-label="Decorative Left" title="Copy: Decorative Left" aria-label="Copy: Decorative Left"><i class="bi bi-clipboard" aria-hidden="true"></i> Decorative Left</button><button class="btn btn-sm btn-secondary copy-wide-img-col-decorative-wysiwyg" data-label="Decorative Right" title="Copy: Decorative Right" aria-label="Copy: Decorative Right"><i class="bi bi-clipboard" aria-hidden="true"></i> Decorative Right</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-secondary copy-wide-img-left-col" data-label="Image on Left Code" title="Code: Image on Left Code" aria-label="Code: Image on Left Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Image on Left</button><button class="btn btn-sm btn-outline-secondary copy-wide-img-col" data-label="Image on Right Code" title="Code: Image on Right Code" aria-label="Code: Image on Right Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Image on Right</button><button class="btn btn-sm btn-outline-secondary copy-wide-img-left-col-decorative" data-label="Decorative Left Code" title="Code: Decorative Left Code" aria-label="Code: Decorative Left Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Decorative Left</button><button class="btn btn-sm btn-outline-secondary copy-wide-img-col-decorative" data-label="Decorative Right Code" title="Code: Decorative Right Code" aria-label="Code: Decorative Right Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Decorative Right</button></div></div>
 </div>
 <!-- START OF IMAGE ON RIGHT BLOCK -->
 <div class="row wysiwyg-mode">
@@ -318,8 +317,7 @@
 </div>
 <h2>Icon Columns</h2>
 <div class="section-header d-flex justify-content-between align-items-center mb-3">
-<div class="mt-auto"><button class="btn mb-1 btn-secondary copy-icon-left-col-wysiwyg">Icon on Left Layout</button> <button class="btn mb-1 btn-secondary copy-icon-col-wysiwyg">Icon on Right Layout</button></div>
-<div class="mt-auto"><button class="btn mb-1 btn-outline-secondary copy-icon-left-col">Icon on Left Layout Code</button> <button class="btn mb-1 btn-outline-secondary copy-icon-col">Icon on Right Layout Code</button></div>
+<div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-secondary copy-icon-left-col-wysiwyg" data-label="Icon on Left Layout" title="Copy: Icon on Left Layout" aria-label="Copy: Icon on Left Layout"><i class="bi bi-clipboard" aria-hidden="true"></i> Icon on Left Layout</button><button class="btn btn-sm btn-secondary copy-icon-col-wysiwyg" data-label="Icon on Right Layout" title="Copy: Icon on Right Layout" aria-label="Copy: Icon on Right Layout"><i class="bi bi-clipboard" aria-hidden="true"></i> Icon on Right Layout</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-secondary copy-icon-left-col" data-label="Icon on Left Layout Code" title="Code: Icon on Left Layout Code" aria-label="Code: Icon on Left Layout Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Icon on Left Layout</button><button class="btn btn-sm btn-outline-secondary copy-icon-col" data-label="Icon on Right Layout Code" title="Code: Icon on Right Layout Code" aria-label="Code: Icon on Right Layout Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Icon on Right Layout</button></div></div>
 </div>
 <!-- Only Icon on Right preview is shown -->
 <div class="row wysiwyg-mode" id="icon-column-right">
@@ -337,7 +335,7 @@
 <div class="component-section" data-name="Cards">
 <h2>Cards</h2>
 <div class="component-controls mb-3">
-<div class="mt-auto"><button class="btn mb-1 btn-outline-primary copy-white-card-wysiwyg">White Card</button> <button class="btn mb-1 btn-outline-primary copy-white-card">White Card Code</button></div>
+<div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-outline-primary copy-white-card-wysiwyg" data-label="White Card" title="Copy: White Card" aria-label="Copy: White Card"><i class="bi bi-clipboard" aria-hidden="true"></i> Copy</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-primary copy-white-card" data-label="White Card Code" title="Code: White Card Code" aria-label="Code: White Card Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Code</button></div></div>
 </div>
 <div class="row wysiwyg-mode">
 <div class="card card-white">
@@ -348,7 +346,7 @@
 </div>
 </div>
 <div class="component-controls mb-3">
-<div class="mt-auto"><button class="btn mb-1 btn-primary copy-primary-card-wysiwyg">Primary Card</button> <button class="btn mb-1 btn-outline-primary copy-primary-card">Primary Card Code</button></div>
+<div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-primary copy-primary-card-wysiwyg" data-label="Primary Card" title="Copy: Primary Card" aria-label="Copy: Primary Card"><i class="bi bi-clipboard" aria-hidden="true"></i> Copy</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-primary copy-primary-card" data-label="Primary Card Code" title="Code: Primary Card Code" aria-label="Code: Primary Card Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Code</button></div></div>
 </div>
 <div class="row wysiwyg-mode">
 <div class="card">
@@ -359,7 +357,7 @@
 </div>
 </div>
 <div class="component-controls mb-3">
-<div class="mt-auto"><button class="btn mb-1 btn-secondary copy-secondary-card-wysiwyg">Secondary Card</button> <button class="btn mb-1 btn-outline-secondary copy-secondary-card">Secondary Card Code</button></div>
+<div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-secondary copy-secondary-card-wysiwyg" data-label="Secondary Card" title="Copy: Secondary Card" aria-label="Copy: Secondary Card"><i class="bi bi-clipboard" aria-hidden="true"></i> Copy</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-secondary copy-secondary-card" data-label="Secondary Card Code" title="Code: Secondary Card Code" aria-label="Code: Secondary Card Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Code</button></div></div>
 </div>
 <div class="row wysiwyg-mode">
 <div class="card">
@@ -370,7 +368,6 @@
 </div>
 </div>
 <div class="component-controls mb-3">
-<div class="mt-auto"><button class="btn mb-1 btn-tertiary copy-tertiary-card-wysiwyg">Tertiary Card</button> <button class="btn mb-1 btn-outline-tertiary copy-tertiary-card">Tertiary Card Code</button></div>
 <div class="row wysiwyg-mode">
 <div class="card">
 <div class="card-body card-tertiary">
@@ -379,12 +376,13 @@
 </div>
 </div>
 </div>
+<div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-tertiary copy-tertiary-card-wysiwyg" data-label="Tertiary Card" title="Copy: Tertiary Card" aria-label="Copy: Tertiary Card"><i class="bi bi-clipboard" aria-hidden="true"></i> Copy</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-tertiary copy-tertiary-card" data-label="Tertiary Card Code" title="Code: Tertiary Card Code" aria-label="Code: Tertiary Card Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Code</button></div></div>
 </div>
 </div>
 <div class="component-section" data-name="Icon Cards">
 <h2>Icon Cards</h2>
 <div class="component-controls mb-3">
-<div class="mt-auto"><button class="btn mb-1 btn-outline-primary copy-white-icon-card-wysiwyg">White Icon Card</button> <button class="btn mb-1 btn-outline-primary copy-white-icon-card">White Icon Card Code</button></div>
+<div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-outline-primary copy-white-icon-card-wysiwyg" data-label="White Icon Card" title="Copy: White Icon Card" aria-label="Copy: White Icon Card"><i class="bi bi-clipboard" aria-hidden="true"></i> Copy</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-primary copy-white-icon-card" data-label="White Icon Card Code" title="Code: White Icon Card Code" aria-label="Code: White Icon Card Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Code</button></div></div>
 </div>
 <div class="row wysiwyg-mode">
 <div class="card card-white card-with-icon">
@@ -396,7 +394,7 @@
 </div>
 </div>
 <div class="component-controls mb-3">
-<div class="mt-auto"><button class="btn mb-1 btn-primary copy-primary-icon-card-wysiwyg">Primary Card Icon</button> <button class="btn mb-1 btn-outline-primary copy-primary-icon-card">Primary Icon Card Code</button></div>
+<div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-primary copy-primary-icon-card-wysiwyg" data-label="Primary Card Icon" title="Copy: Primary Card Icon" aria-label="Copy: Primary Card Icon"><i class="bi bi-clipboard" aria-hidden="true"></i> Copy</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-primary copy-primary-icon-card" data-label="Primary Icon Card Code" title="Code: Primary Icon Card Code" aria-label="Code: Primary Icon Card Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Code</button></div></div>
 </div>
 <div class="row wysiwyg-mode">
 <div class="card card-primary card-with-icon">
@@ -408,7 +406,7 @@
 </div>
 </div>
 <div class="component-controls mb-3">
-<div class="mt-auto"><button class="btn mb-1 btn-secondary copy-secondary-icon-card-wysiwyg">Secondary Icon Card</button> <button class="btn mb-1 btn-outline-secondary copy-secondary-icon-card">Secondary Icon Card Code</button></div>
+<div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-secondary copy-secondary-icon-card-wysiwyg" data-label="Secondary Icon Card" title="Copy: Secondary Icon Card" aria-label="Copy: Secondary Icon Card"><i class="bi bi-clipboard" aria-hidden="true"></i> Copy</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-secondary copy-secondary-icon-card" data-label="Secondary Icon Card Code" title="Code: Secondary Icon Card Code" aria-label="Code: Secondary Icon Card Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Code</button></div></div>
 </div>
 <div class="row wysiwyg-mode">
 <div class="card card-secondary card-with-icon">
@@ -420,7 +418,7 @@
 </div>
 </div>
 <div class="component-controls mb-3">
-<div class="mt-auto"><button class="btn mb-1 btn-tertiary copy-tertiary-icon-card-wysiwyg">Tertiary Card Icon</button> <button class="btn mb-1 btn-outline-tertiary copy-tertiary-icon-card">Tertiary Card Icon Code</button></div>
+<div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-tertiary copy-tertiary-icon-card-wysiwyg" data-label="Tertiary Card Icon" title="Copy: Tertiary Card Icon" aria-label="Copy: Tertiary Card Icon"><i class="bi bi-clipboard" aria-hidden="true"></i> Copy</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-tertiary copy-tertiary-icon-card" data-label="Tertiary Card Icon Code" title="Code: Tertiary Card Icon Code" aria-label="Code: Tertiary Card Icon Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Code</button></div></div>
 </div>
 <div class="row wysiwyg-mode">
 <div class="card card-tertiary card-with-icon">
@@ -436,8 +434,8 @@
 <div class="component-section" data-name="Accordions">
 <h2>Accordions</h2>
 <div class="section-header d-flex justify-content-between align-items-center mb-3">
-<div><button class="btn mb-1 btn-success add-item">Add Accordion</button> <button class="btn mb-1 btn-danger remove-item">Remove Accordion</button></div>
-<div><button class="btn mb-1 btn-secondary copy-transcript-accordion-wysiwyg">Transcript</button> <button class="btn mb-1 btn-secondary copy-wysiwyg">Accordion</button> <button class="btn mb-1 btn-outline-secondary copy-code">Accordion Code</button></div>
+<div><button class="btn btn-sm btn-success add-item" title="Add Accordion" aria-label="Add Accordion"><i class="bi bi-plus-lg" aria-hidden="true"></i> Accordion</button> <button class="btn btn-sm btn-danger remove-item" title="Remove Accordion" aria-label="Remove Accordion"><i class="bi bi-dash-lg" aria-hidden="true"></i> Accordion</button></div>
+<div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-secondary copy-transcript-accordion-wysiwyg" data-label="Transcript" title="Copy: Transcript" aria-label="Copy: Transcript"><i class="bi bi-clipboard" aria-hidden="true"></i> Transcript</button><button class="btn btn-sm btn-secondary copy-wysiwyg" data-label="Accordion" title="Copy: Accordion" aria-label="Copy: Accordion"><i class="bi bi-clipboard" aria-hidden="true"></i> Accordion</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-secondary copy-code" data-label="Accordion Code" title="Code: Accordion Code" aria-label="Code: Accordion Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Code</button></div></div>
 </div>
 <!-- Accordion Container -->
 <div class="row wysiwyg-mode">
@@ -448,8 +446,8 @@
 <div class="component-section" data-name="Numbered Accordions">
 <h2>Numbered Accordions</h2>
 <div class="section-header d-flex justify-content-between align-items-center mb-3">
-<div><button class="btn mb-1 btn-success add-item">Add Accordion</button> <button class="btn mb-1 btn-danger remove-item">Remove Accordion</button></div>
-<div><button class="btn mb-1 btn-secondary copy-transcript-accordion-wysiwyg">Transcript</button> <button class="btn mb-1 btn-secondary copy-wysiwyg">Numbered Accordion</button> <button class="btn mb-1 btn-outline-secondary copy-code">Numbered Accordion Code</button></div>
+<div><button class="btn btn-sm btn-success add-item" title="Add Accordion" aria-label="Add Accordion"><i class="bi bi-plus-lg" aria-hidden="true"></i> Accordion</button> <button class="btn btn-sm btn-danger remove-item" title="Remove Accordion" aria-label="Remove Accordion"><i class="bi bi-dash-lg" aria-hidden="true"></i> Accordion</button></div>
+<div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-secondary copy-transcript-accordion-wysiwyg" data-label="Transcript" title="Copy: Transcript" aria-label="Copy: Transcript"><i class="bi bi-clipboard" aria-hidden="true"></i> Transcript</button><button class="btn btn-sm btn-secondary copy-wysiwyg" data-label="Numbered Accordion" title="Copy: Numbered Accordion" aria-label="Copy: Numbered Accordion"><i class="bi bi-clipboard" aria-hidden="true"></i> Numbered Accordion</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-secondary copy-code" data-label="Numbered Accordion Code" title="Code: Numbered Accordion Code" aria-label="Code: Numbered Accordion Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Code</button></div></div>
 </div>
 <!-- Numbered Accordion Container -->
 <div class="accordion numbered-accordion component-container" id="numberedAccordion">
@@ -460,8 +458,8 @@
 <div class="component-section" data-name="Icon Accordions">
 <h2>Icon Accordions</h2>
 <div class="section-header d-flex justify-content-between align-items-center mb-3">
-<div class="component-controls mb-3"><button class="btn mb-1 btn-success add-item">Add Accordion</button> <button class="btn mb-1 btn-danger remove-item">Remove Accordion</button></div>
-<div><button class="btn mb-1 btn-secondary copy-transcript-accordion-wysiwyg">Transcript</button> <button class="btn mb-1 btn-secondary copy-wysiwyg">Icon Accordion</button> <button class="btn mb-1 btn-outline-secondary copy-code">Icon Accordion Code</button></div>
+<div><button class="btn btn-sm btn-success add-item" title="Add Accordion" aria-label="Add Accordion"><i class="bi bi-plus-lg" aria-hidden="true"></i> Accordion</button> <button class="btn btn-sm btn-danger remove-item" title="Remove Accordion" aria-label="Remove Accordion"><i class="bi bi-dash-lg" aria-hidden="true"></i> Accordion</button></div>
+<div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-secondary copy-transcript-accordion-wysiwyg" data-label="Transcript" title="Copy: Transcript" aria-label="Copy: Transcript"><i class="bi bi-clipboard" aria-hidden="true"></i> Transcript</button><button class="btn btn-sm btn-secondary copy-wysiwyg" data-label="Icon Accordion" title="Copy: Icon Accordion" aria-label="Copy: Icon Accordion"><i class="bi bi-clipboard" aria-hidden="true"></i> Icon Accordion</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-secondary copy-code" data-label="Icon Accordion Code" title="Code: Icon Accordion Code" aria-label="Code: Icon Accordion Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Code</button></div></div>
 </div>
 <div class="row wysiwyg-mode">
 <div class="accordion icon-accordion component-container" id="iconAccordion"></div>
@@ -471,8 +469,8 @@
 <div class="component-section mt-5" data-name="Tabs">
 <h2>Tabs</h2>
 <div class="section-header d-flex justify-content-between align-items-center mb-3">
-<div><button class="btn mb-1 btn-success add-item">Add Tab</button> <button class="btn mb-1 btn-danger remove-item">Remove Tab</button></div>
-<div><button class="btn mb-1 btn-secondary copy-wysiwyg">Tabs</button> <button class="btn mb-1 btn-outline-secondary copy-code">Tabs Code</button></div>
+<div><button class="btn btn-sm btn-success add-item" title="Add Tab" aria-label="Add Tab"><i class="bi bi-plus-lg" aria-hidden="true"></i> Tab</button> <button class="btn btn-sm btn-danger remove-item" title="Remove Tab" aria-label="Remove Tab"><i class="bi bi-dash-lg" aria-hidden="true"></i> Tab</button></div>
+<div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-secondary copy-wysiwyg" data-label="Tabs" title="Copy: Tabs" aria-label="Copy: Tabs"><i class="bi bi-clipboard" aria-hidden="true"></i> Copy</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-secondary copy-code" data-label="Tabs Code" title="Code: Tabs Code" aria-label="Code: Tabs Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Code</button></div></div>
 </div>
 <!-- Tabs Container -->
 <div class="row wysiwyg-mode"><!-- Tabs Navigation -->
@@ -485,8 +483,8 @@
 <div class="component-section" data-name="Vertical Tabs">
 <h2>Vertical Tabs</h2>
 <div class="section-header d-flex justify-content-between align-items-center mb-3">
-<div><button class="btn mb-1 btn-success add-item">Add Tab</button> <button class="btn mb-1 btn-danger remove-item">Remove Tab</button></div>
-<div><button class="btn mb-1 btn-secondary copy-wysiwyg">Vertical Tabs</button> <button class="btn mb-1 btn-outline-secondary copy-code">Vertical Tabs Code</button></div>
+<div><button class="btn btn-sm btn-success add-item" title="Add Tab" aria-label="Add Tab"><i class="bi bi-plus-lg" aria-hidden="true"></i> Tab</button> <button class="btn btn-sm btn-danger remove-item" title="Remove Tab" aria-label="Remove Tab"><i class="bi bi-dash-lg" aria-hidden="true"></i> Tab</button></div>
+<div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-secondary copy-wysiwyg" data-label="Vertical Tabs" title="Copy: Vertical Tabs" aria-label="Copy: Vertical Tabs"><i class="bi bi-clipboard" aria-hidden="true"></i> Copy</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-secondary copy-code" data-label="Vertical Tabs Code" title="Code: Vertical Tabs Code" aria-label="Code: Vertical Tabs Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Code</button></div></div>
 </div>
 <!-- Vertical Tabs Container -->
 <div class="vertical-tabs-wrapper" contenteditable="false"><!-- Navigation -->
@@ -498,16 +496,16 @@
 <div class="component-section" data-name="Flipcards">
 <h2>Flipcards</h2>
 <div class="section-header d-flex justify-content-between align-items-center mb-3">
-<div><button class="btn mb-1 btn-success add-item">Add Flipcard</button> <button class="btn mb-1 btn-danger remove-item">Remove Flipcard</button></div>
-<div><button class="btn mb-1 btn-secondary copy-wysiwyg">Flipcards</button><button class="btn mb-1 btn-outline-secondary copy-code">Flipcards Code</button></div>
+<div><button class="btn btn-sm btn-success add-item" title="Add Flipcard" aria-label="Add Flipcard"><i class="bi bi-plus-lg" aria-hidden="true"></i> Flipcard</button> <button class="btn btn-sm btn-danger remove-item" title="Remove Flipcard" aria-label="Remove Flipcard"><i class="bi bi-dash-lg" aria-hidden="true"></i> Flipcard</button></div>
+<div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-secondary copy-wysiwyg" data-label="Flipcards" title="Copy: Flipcards" aria-label="Copy: Flipcards"><i class="bi bi-clipboard" aria-hidden="true"></i> Copy</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-secondary copy-code" data-label="Flipcards Code" title="Code: Flipcards Code" aria-label="Code: Flipcards Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Code</button></div></div>
 </div>
 <div class="row wysiwyg-mode flip-cards component-container"><!-- Flipcards will be added here dynamically --></div>
 </div>
 <div class="component-section" data-name="Text Carousels">
 <h2>Text Carousels</h2>
 <div class="section-header d-flex justify-content-between align-items-center mb-3">
-<div><button class="btn mb-1 btn-success add-item">Add Slide</button> <button class="btn mb-1 btn-danger remove-item">Remove Slide</button></div>
-<div><button class="btn mb-1 btn-secondary copy-wysiwyg">Text Carousel</button> <button class="btn mb-1 btn-outline-secondary copy-code">Text Carousel Code</button></div>
+<div><button class="btn btn-sm btn-success add-item" title="Add Slide" aria-label="Add Slide"><i class="bi bi-plus-lg" aria-hidden="true"></i> Slide</button> <button class="btn btn-sm btn-danger remove-item" title="Remove Slide" aria-label="Remove Slide"><i class="bi bi-dash-lg" aria-hidden="true"></i> Slide</button></div>
+<div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-secondary copy-wysiwyg" data-label="Text Carousel" title="Copy: Text Carousel" aria-label="Copy: Text Carousel"><i class="bi bi-clipboard" aria-hidden="true"></i> Copy</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-secondary copy-code" data-label="Text Carousel Code" title="Code: Text Carousel Code" aria-label="Code: Text Carousel Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Code</button></div></div>
 </div>
 <div class="component-container">
 <div class="row wysiwyg-mode">
@@ -523,8 +521,8 @@
 <div class="component-section" data-name="Image Carousels">
 <h2>Image Carousels</h2>
 <div class="section-header d-flex justify-content-between align-items-center mb-3">
-<div><button class="btn mb-1 btn-success add-item">Add Slide</button> <button class="btn mb-1 btn-danger remove-item">Remove Slide</button></div>
-<div><button class="btn mb-1 btn-secondary copy-wysiwyg">Image Carousel</button> <button class="btn mb-1 btn-outline-secondary copy-code">Image Carousel Code</button></div>
+<div><button class="btn btn-sm btn-success add-item" title="Add Slide" aria-label="Add Slide"><i class="bi bi-plus-lg" aria-hidden="true"></i> Slide</button> <button class="btn btn-sm btn-danger remove-item" title="Remove Slide" aria-label="Remove Slide"><i class="bi bi-dash-lg" aria-hidden="true"></i> Slide</button></div>
+<div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-secondary copy-wysiwyg" data-label="Image Carousel" title="Copy: Image Carousel" aria-label="Copy: Image Carousel"><i class="bi bi-clipboard" aria-hidden="true"></i> Copy</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-secondary copy-code" data-label="Image Carousel Code" title="Code: Image Carousel Code" aria-label="Code: Image Carousel Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Code</button></div></div>
 </div>
 <div class="component-container">
 <div class="row wysiwyg-mode">
@@ -539,8 +537,8 @@
 <div class="component-section" data-name="Tables">
 <h2>Tables</h2>
 <div class="section-header d-flex justify-content-between align-items-center mb-3">
-<div><button class="btn mb-1 btn-secondary cycle-headers">Cycle Headers</button> <button class="btn mb-1 btn-success add-row">Add Row</button> <button class="btn mb-1 btn-success add-column">Add Column</button> <button class="btn mb-1 btn-danger remove-row">Remove Row</button> <button class="btn mb-1 btn-danger remove-column">Remove Column</button></div>
-<div><button class="btn mb-1 btn-secondary copy-wysiwyg">Table</button> <button class="btn mb-1 btn-outline-secondary copy-code">Table Code</button></div>
+<div><button class="btn btn-sm btn-success add-row" title="Add Row" aria-label="Add Row"><i class="bi bi-plus-lg" aria-hidden="true"></i> Row</button> <button class="btn btn-sm btn-danger remove-row" title="Remove Row" aria-label="Remove Row"><i class="bi bi-dash-lg" aria-hidden="true"></i> Row</button> <button class="btn btn-sm btn-success add-column" title="Add Column" aria-label="Add Column"><i class="bi bi-plus-lg" aria-hidden="true"></i> Column</button> <button class="btn btn-sm btn-danger remove-column" title="Remove Column" aria-label="Remove Column"><i class="bi bi-dash-lg" aria-hidden="true"></i> Column</button> <button class="btn btn-sm btn-secondary cycle-headers" title="Cycle Headers"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Headers</button></div>
+<div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-secondary copy-wysiwyg" data-label="Table" title="Copy: Table" aria-label="Copy: Table"><i class="bi bi-clipboard" aria-hidden="true"></i> Copy</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-secondary copy-code" data-label="Table Code" title="Code: Table Code" aria-label="Code: Table Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Code</button></div></div>
 </div>
 <div class="component-container">
 <div class="table-responsive">
@@ -571,8 +569,8 @@
 <div class="component-section" data-name="Reveal Tables">
 <h2>Reveal Tables</h2>
 <div class="section-header d-flex justify-content-between align-items-center mb-3">
-<div><button class="btn mb-1 btn-success add-item">Add Row</button> <button class="btn mb-1 btn-danger remove-item">Remove Row</button></div>
-<div><button class="btn mb-1 btn-secondary copy-wysiwyg">Reveal Table</button> <button class="btn mb-1 btn-outline-secondary copy-code">Reveal Table Code</button></div>
+<div><button class="btn btn-sm btn-success add-item" title="Add Row" aria-label="Add Row"><i class="bi bi-plus-lg" aria-hidden="true"></i> Row</button> <button class="btn btn-sm btn-danger remove-item" title="Remove Row" aria-label="Remove Row"><i class="bi bi-dash-lg" aria-hidden="true"></i> Row</button></div>
+<div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-secondary copy-wysiwyg" data-label="Reveal Table" title="Copy: Reveal Table" aria-label="Copy: Reveal Table"><i class="bi bi-clipboard" aria-hidden="true"></i> Copy</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-secondary copy-code" data-label="Reveal Table Code" title="Code: Reveal Table Code" aria-label="Code: Reveal Table Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Code</button></div></div>
 </div>
 <div class="component-container">
 <div class="table-responsive reveal-table">
@@ -591,16 +589,16 @@
 <div class="component-section" data-name="Click and Reveal">
 <h2>Click and Reveal</h2>
 <div class="section-header d-flex justify-content-between align-items-center mb-3">
-<div><button class="btn mb-1 btn-success add-item">Add Reveal</button> <button class="btn mb-1 btn-danger remove-item">Remove Reveal</button></div>
-<div><button class="btn mb-1 btn-secondary copy-wysiwyg">Click and Reveal</button> <button class="btn mb-1 btn-outline-secondary copy-code">Click and Reveal Code</button></div>
+<div><button class="btn btn-sm btn-success add-item" title="Add Reveal" aria-label="Add Reveal"><i class="bi bi-plus-lg" aria-hidden="true"></i> Reveal</button> <button class="btn btn-sm btn-danger remove-item" title="Remove Reveal" aria-label="Remove Reveal"><i class="bi bi-dash-lg" aria-hidden="true"></i> Reveal</button></div>
+<div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-secondary copy-wysiwyg" data-label="Click and Reveal" title="Copy: Click and Reveal" aria-label="Copy: Click and Reveal"><i class="bi bi-clipboard" aria-hidden="true"></i> Copy</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-secondary copy-code" data-label="Click and Reveal Code" title="Code: Click and Reveal Code" aria-label="Code: Click and Reveal Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Code</button></div></div>
 </div>
 <div class="component-container"><!-- Reveal items will be added here --></div>
 </div>
 <div class="component-section" data-name="Timeline">
 <h2>Vertical Timeline</h2>
 <div class="section-header d-flex justify-content-between align-items-center mb-3">
-<div><button class="btn mb-1 btn-success timeline-add">Add Entry</button></div>
-<div><button class="btn mb-1 btn-secondary copy-wysiwyg">Timeline</button> <button class="btn mb-1 btn-outline-secondary copy-code">Timeline Code</button></div>
+<div><button class="btn btn-sm btn-success timeline-add" title="Add Entry" aria-label="Add Entry"><i class="bi bi-plus-lg" aria-hidden="true"></i> Entry</button> <button class="btn btn-sm btn-danger timeline-remove-last" title="Remove Entry" aria-label="Remove Entry"><i class="bi bi-dash-lg" aria-hidden="true"></i> Entry</button></div>
+<div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-secondary copy-wysiwyg" data-label="Timeline" title="Copy: Timeline" aria-label="Copy: Timeline"><i class="bi bi-clipboard" aria-hidden="true"></i> Copy</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-secondary copy-code" data-label="Timeline Code" title="Code: Timeline Code" aria-label="Code: Timeline Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Code</button></div></div>
 </div>
 <div id="timelineBuilder" class="component-container">
 <p class="text-muted small mb-2">Each entry becomes a node down the spine; fill date/title/text in D2L after pasting.</p>
@@ -623,7 +621,7 @@
 <option value="25">25%</option>
 </select></div>
 </div>
-<div><button class="btn mb-1 btn-secondary copy-wysiwyg">Hotspots</button> <button class="btn mb-1 btn-outline-secondary copy-code">Hotspots Code</button></div>
+<div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-secondary copy-wysiwyg" data-label="Hotspots" title="Copy: Hotspots" aria-label="Copy: Hotspots"><i class="bi bi-clipboard" aria-hidden="true"></i> Copy</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-secondary copy-code" data-label="Hotspots Code" title="Code: Hotspots Code" aria-label="Code: Hotspots Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Code</button></div></div>
 </div>
 <div id="hotspotBuilder" class="component-container">
 <p class="text-muted small mb-2">Load the real image, optionally turn on Grid/Snap, then click the image to drop a marker (drag to fine-tune). After pasting into D2L, replace the placeholder with the same image and edit each marker's text.</p>
@@ -637,7 +635,7 @@
 <div class="component-section" data-name="Charts">
 <h2>Charts (DON'T USE)</h2>
 <div class="section-header d-flex justify-content-between align-items-center mb-3">
-<div class="d-flex align-items-center gap-2"><select class="form-select form-select-sm w-auto chart-type-select">
+<div><button class="btn btn-sm btn-success chart-add-dataset" title="Add Dataset" aria-label="Add Dataset"><i class="bi bi-plus-lg" aria-hidden="true"></i> Dataset</button> <button class="btn btn-sm btn-danger chart-remove-dataset" title="Remove Dataset" aria-label="Remove Dataset"><i class="bi bi-dash-lg" aria-hidden="true"></i> Dataset</button> <select class="form-select form-select-sm w-auto chart-type-select">
 <option value="bar">Bar</option>
 <option value="line">Line</option>
 <option value="pie">Pie</option>
@@ -646,8 +644,8 @@
 <option value="polarArea">Polar Area</option>
 <option value="bubble">Bubble</option>
 <option value="scatter">Scatter</option>
-</select><button class="btn mb-1 btn-success chart-add-dataset">Add Dataset</button> <button class="btn mb-1 btn-danger chart-remove-dataset">Remove Dataset</button></div>
-<div><button class="btn mb-1 btn-secondary copy-wysiwyg">Chart</button> <button class="btn mb-1 btn-outline-secondary copy-code">Chart Code</button></div>
+</select></div>
+<div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-secondary copy-wysiwyg" data-label="Chart" title="Copy: Chart" aria-label="Copy: Chart"><i class="bi bi-clipboard" aria-hidden="true"></i> Copy</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-secondary copy-code" data-label="Chart Code" title="Code: Chart Code" aria-label="Code: Chart Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Code</button></div></div>
 </div>
 <div id="chartBuilder" class="component-container">
 <div class="mb-2"><label class="form-label small mb-1">Labels (comma-separated)</label> <input type="text" class="form-control form-control-sm chart-labels-input" value="Jan, Feb, Mar"></div>
@@ -660,8 +658,8 @@
 <div class="kc-tool">
 <h3>Matching &amp; Categorise</h3>
 <div class="section-header d-flex justify-content-between align-items-center mb-3">
-<div><button class="btn mb-1 btn-success add-bin">Add Bin</button> <button class="btn mb-1 btn-danger remove-bin">Remove Bin</button> <span class="match-mode-label badge bg-secondary align-middle ms-2">Matching</span></div>
-<div><button class="btn mb-1 btn-secondary copy-wysiwyg">Matching</button> <button class="btn mb-1 btn-outline-secondary copy-code">Matching Code</button></div>
+<div><button class="btn btn-sm btn-success add-bin" title="Add Bin" aria-label="Add Bin"><i class="bi bi-plus-lg" aria-hidden="true"></i> Bin</button> <button class="btn btn-sm btn-danger remove-bin" title="Remove Bin" aria-label="Remove Bin"><i class="bi bi-dash-lg" aria-hidden="true"></i> Bin</button> <span class="match-mode-label badge bg-secondary align-middle ms-2">Matching</span></div>
+<div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-secondary copy-wysiwyg" data-label="Matching" title="Copy: Matching" aria-label="Copy: Matching"><i class="bi bi-clipboard" aria-hidden="true"></i> Copy</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-secondary copy-code" data-label="Matching Code" title="Code: Matching Code" aria-label="Code: Matching Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Code</button></div></div>
 </div>
 <div class="match-builder component-container" id="matchBuilder"></div>
 </div>
@@ -669,10 +667,8 @@
 <div class="kc-tool">
 <h3>Multiple Choice / Select All</h3>
 <div class="section-header d-flex justify-content-between align-items-center mb-3">
-<div>
-<div class="btn-group btn-group-sm me-2" role="group"><input type="radio" class="btn-check" name="choiceMode" id="choiceSingle" value="single" checked="checked"> <label class="btn btn-outline-primary" for="choiceSingle">Single answer</label> <input type="radio" class="btn-check" name="choiceMode" id="choiceMulti" value="multi"> <label class="btn btn-outline-primary" for="choiceMulti">Select all</label></div>
-<button class="btn mb-1 btn-success choice-add-option">Add Option</button></div>
-<div><button class="btn mb-1 btn-secondary copy-wysiwyg">Choice</button> <button class="btn mb-1 btn-outline-secondary copy-code">Choice Code</button></div>
+<div><button class="btn btn-sm btn-success choice-add-option" title="Add Option" aria-label="Add Option"><i class="bi bi-plus-lg" aria-hidden="true"></i> Option</button> <div class="btn-group btn-group-sm me-2" role="group"><input type="radio" class="btn-check" name="choiceMode" id="choiceSingle" value="single" checked="checked"> <label class="btn btn-outline-primary" for="choiceSingle">Single answer</label> <input type="radio" class="btn-check" name="choiceMode" id="choiceMulti" value="multi"> <label class="btn btn-outline-primary" for="choiceMulti">Select all</label></div></div>
+<div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-secondary copy-wysiwyg" data-label="Choice" title="Copy: Choice" aria-label="Copy: Choice"><i class="bi bi-clipboard" aria-hidden="true"></i> Copy</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-secondary copy-code" data-label="Choice Code" title="Code: Choice Code" aria-label="Code: Choice Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Code</button></div></div>
 </div>
 <div id="choiceBuilder" class="component-container">
 <p class="text-muted small mb-2">Tick the box beside each correct option. Question/option text is edited in D2L after pasting.</p>
@@ -684,7 +680,7 @@
 <h3>Fill in the Blank</h3>
 <div class="section-header d-flex justify-content-between align-items-center mb-3">
 <div class="text-muted small">Write the sentence and blanks in D2L using <code>[[answer|synonym]]</code> syntax.</div>
-<div><button class="btn mb-1 btn-secondary copy-wysiwyg">Fill-in-Blank</button> <button class="btn mb-1 btn-outline-secondary copy-code">Fill-in-Blank Code</button></div>
+<div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-secondary copy-wysiwyg" data-label="Fill-in-Blank" title="Copy: Fill-in-Blank" aria-label="Copy: Fill-in-Blank"><i class="bi bi-clipboard" aria-hidden="true"></i> Copy</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-secondary copy-code" data-label="Fill-in-Blank Code" title="Code: Fill-in-Blank Code" aria-label="Code: Fill-in-Blank Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Code</button></div></div>
 </div>
 <div id="fitbBuilder" class="component-container"></div>
 </div>
@@ -692,8 +688,8 @@
 <div class="kc-tool">
 <h3>Ordering / Sequencing</h3>
 <div class="section-header d-flex justify-content-between align-items-center mb-3">
-<div><button class="btn mb-1 btn-success ordering-add">Add Item</button></div>
-<div><button class="btn mb-1 btn-secondary copy-wysiwyg">Ordering</button> <button class="btn mb-1 btn-outline-secondary copy-code">Ordering Code</button></div>
+<div><button class="btn btn-sm btn-success ordering-add" title="Add Item" aria-label="Add Item"><i class="bi bi-plus-lg" aria-hidden="true"></i> Item</button></div>
+<div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-secondary copy-wysiwyg" data-label="Ordering" title="Copy: Ordering" aria-label="Copy: Ordering"><i class="bi bi-clipboard" aria-hidden="true"></i> Copy</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-secondary copy-code" data-label="Ordering Code" title="Code: Ordering Code" aria-label="Code: Ordering Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Code</button></div></div>
 </div>
 <div id="orderingBuilder" class="component-container">
 <p class="text-muted small mb-2">The order shown here is the correct answer. After pasting, fill each numbered slot in D2L with the text that belongs in that position; learners see them shuffled.</p>
@@ -705,7 +701,7 @@
 <h3>Mark the Words</h3>
 <div class="section-header d-flex justify-content-between align-items-center mb-3">
 <div class="text-muted small">Write the passage in D2L; wrap correct words in <code>*asterisks*</code>. Every word is selectable; starred ones are correct.</div>
-<div><button class="btn mb-1 btn-secondary copy-wysiwyg">Mark Words</button> <button class="btn mb-1 btn-outline-secondary copy-code">Mark Words Code</button></div>
+<div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-secondary copy-wysiwyg" data-label="Mark Words" title="Copy: Mark Words" aria-label="Copy: Mark Words"><i class="bi bi-clipboard" aria-hidden="true"></i> Copy</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-secondary copy-code" data-label="Mark Words Code" title="Code: Mark Words Code" aria-label="Code: Mark Words Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Code</button></div></div>
 </div>
 <div id="mtwBuilder" class="component-container"></div>
 </div>
@@ -714,7 +710,7 @@
 <h3>Word Bank (drag the words)</h3>
 <div class="section-header d-flex justify-content-between align-items-center mb-3">
 <div class="text-muted small">In D2L, mark blanks with <code>[[answer]]</code> and distractors with <code>[[+decoy]]</code>. All words share one bank.</div>
-<div><button class="btn mb-1 btn-secondary copy-wysiwyg">Word Bank</button> <button class="btn mb-1 btn-outline-secondary copy-code">Word Bank Code</button></div>
+<div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-secondary copy-wysiwyg" data-label="Word Bank" title="Copy: Word Bank" aria-label="Copy: Word Bank"><i class="bi bi-clipboard" aria-hidden="true"></i> Copy</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-secondary copy-code" data-label="Word Bank Code" title="Code: Word Bank Code" aria-label="Code: Word Bank Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Code</button></div></div>
 </div>
 <div id="wordbankBuilder" class="component-container"></div>
 </div>
