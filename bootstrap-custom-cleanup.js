@@ -1,5 +1,5 @@
 /* -------------------------------------------------------------------------- */
-/* bootstrap-custom-cleanup.js — v2.0.0 (2026-11-04)                          */
+/* bootstrap-custom-cleanup.js — v2.0.1 (2026-12-09)                          */
 /* -------------------------------------------------------------------------- */
 /* Purpose                                                                    */
 /* Shared runtime for RCPI / Brightspace template enhancements.               */
@@ -772,7 +772,7 @@
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true');
     overlay.setAttribute('aria-label', 'Image only view');
-    overlay.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;z-index:1000;background:#000;overflow:auto;display:flex;align-items:center;justify-content:center;';
+    overlay.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;z-index:1000;background:#000;overflow:auto;display:flex;';
 
     /* class "decorative" keeps the ALT-badge and standalone-fullscreen initialisers off this copy */
     var img = document.createElement('img');
@@ -1052,7 +1052,7 @@
       '<head><meta name="viewport" content="width=device-width,initial-scale=1">',
       '<style>',
       'html,body{height:100%;}',
-      'body{margin:0;padding:0;display:flex;align-items:center;justify-content:center;overflow:auto;background:black;}',
+      'body{margin:0;padding:0;display:flex;overflow:auto;background:black;}',
       '#fs-img{display:block;margin:auto;max-width:100vw;max-height:100vh;width:auto;height:auto;cursor:zoom-in;transition:all 0.3s ease;}',
       '#fs-img.unconstrained{max-width:none;max-height:none;cursor:zoom-out;transition:none;}',
       '#fs-close{position:fixed;top:1rem;right:1rem;width:2.5rem;height:2.5rem;border:none;border-radius:50%;background:rgba(255,255,255,0.15);color:#fff;font-size:1.5rem;line-height:1;cursor:pointer;}',
