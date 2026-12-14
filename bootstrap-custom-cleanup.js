@@ -1,5 +1,5 @@
 /* -------------------------------------------------------------------------- */
-/* bootstrap-custom-cleanup.js — v2.0.1 (2026-12-09)                          */
+/* bootstrap-custom-cleanup.js — v2.0.2 (2026-12-14)                          */
 /* -------------------------------------------------------------------------- */
 /* Purpose                                                                    */
 /* Shared runtime for RCPI / Brightspace template enhancements.               */
@@ -1857,6 +1857,7 @@
   function initInputBlocks(root) {
     INPUT_TYPES.forEach(function (type) {
       qsa(root, type.sel).forEach(function (block) {
+        if (safeClosest(block, '[data-journal]')) return;
         if (!ensureOnce(block, 'bbInputReady')) return;
         var fields = qsa(block, 'textarea');
         if (!fields.length) return;
@@ -2016,6 +2017,314 @@
     });
   }
   /* Learner input blocks — end                                               */
+
+  /* ------------------------------------------------------------------------ */
+  /* Linked journal (tabs of linked reflections) — start                      */
+  /* Turns a Block Builder tab set into a stepped journal: one saved entry    */
+  /* per stage, a read-only "care record so far" in each tab, an optional     */
+  /* character gate on the compare accordion, and one combined export.        */
+  /*                                                                          */
+  /* Markup contract (all plain HTML, editable in edit mode)                  */
+  /* - [data-journal="id"] on the wrapper that holds .nav-tabs and the        */
+  /*   .tab-content. Optional: data-journal-version (storage key, default 1), */
+  /*   data-journal-title, data-journal-subtitle, data-journal-file,          */
+  /*   data-journal-record-title, data-journal-gate (default min characters). */
+  /* - Each .tab-pane holds: a heading (stage label), content, an optional    */
+  /*   [data-journal-record] placeholder (filled here, hidden in tab 1), an   */
+  /*   optional [data-journal-prompts] list (used in the export), one or more */
+  /*   .reflection[data-reflection] blocks (textarea, optional                */
+  /*   data-wordtarget) and an optional .accordion for "Compare your          */
+  /*   response" (data-journal-gate="N" gates it, 0 or none = open).          */
+  /* - Pane label for the record and export: data-journal-label on the pane,  */
+  /*   else its first h2 to h4.                                               */
+  /* Blocks inside a journal skip the normal per-block buttons and storage.   */
+  /* Storage: rcpi-sj:{pathname}:{id}:v{version}                              */
+  /* ------------------------------------------------------------------------ */
+
+  function initJournals(root) {
+    qsa(root, '[data-journal]').forEach(function (wrap) {
+      if (!ensureOnce(wrap, 'bbJournalReady')) return;
+      var jid = wrap.getAttribute('data-journal') || 'journal';
+      var version = wrap.getAttribute('data-journal-version') || '1';
+      var gateDefault = Math.max(0, parseInt(wrap.getAttribute('data-journal-gate'), 10) || 0);
+      var recordTitle = wrap.getAttribute('data-journal-record-title') || 'Care record so far';
+      var title = wrap.getAttribute('data-journal-title') || 'Care record';
+      var subtitle = wrap.getAttribute('data-journal-subtitle') || '';
+      var fileName = wrap.getAttribute('data-journal-file') || 'care-record';
+      var key = 'rcpi-sj:' + location.pathname + ':' + jid + ':v' + version;
+
+      var nav = wrap.querySelector('.nav-tabs');
+      var panes = qsa(wrap, '.tab-pane').filter(function (p) { return safeClosest(p, '[data-journal]') === wrap; });
+      if (!nav || !panes.length) return;
+
+      /* Styles (runtime only). */
+      if (!document.getElementById('bb-journal-style')) {
+        var st = document.createElement('style');
+        st.id = 'bb-journal-style';
+        st.textContent = '[data-journal] .nav-link.bb-has-text::after{content:" \\2713";color:#146c43}' +
+          '[data-journal] .bb-journal-bar{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 .5rem}' +
+          '[data-journal] .bb-journal-record{margin:1rem 0;border:1px solid #c8d0dc;border-radius:.5rem;padding:.5rem .85rem;background:#f4f6fa}' +
+          '[data-journal] .bb-journal-record summary{cursor:pointer;font-weight:600}' +
+          '[data-journal] .bb-journal-record p{margin:.25rem 0}' +
+          '[data-journal] .bb-journal-gate{margin:.5rem 0}';
+        document.head.appendChild(st);
+      }
+
+      /* Stages and boxes. */
+      var stages = panes.map(function (pane, i) {
+        var head = pane.querySelector('h2, h3, h4');
+        var label = (pane.getAttribute('data-journal-label') || (head && head.textContent) || ('Stage ' + (i + 1))).replace(/\s+/g, ' ').trim();
+        var boxes = qsa(pane, '.reflection').map(function (block, j) {
+          var ta = block.querySelector('textarea');
+          if (!ta) return null;
+          qsa(block, 'button, .bb-input-actions').forEach(function (b) { if (b.parentNode) b.parentNode.removeChild(b); });
+          var prompts = qsa(block, 'p').filter(function (p) { return !p.querySelector('em') && p.textContent.trim(); })
+            .map(function (p) { return p.textContent.replace(/\s+/g, ' ').trim(); });
+          return {
+            id: (block.getAttribute('data-reflection') || '').trim() || ('s' + i + '-' + j),
+            ta: ta, block: block, prompts: prompts,
+            wordTarget: parseInt(block.getAttribute('data-wordtarget'), 10) || 0
+          };
+        }).filter(Boolean);
+        var lists = qsa(pane, '[data-journal-prompts] li').map(function (li) { return li.textContent.replace(/\s+/g, ' ').trim(); });
+        var acc = qsa(pane, '.accordion').filter(function (a) { return safeClosest(a, '.tab-pane') === pane; })[0] || null;
+        return { pane: pane, label: label, boxes: boxes, lists: lists, acc: acc, recordEl: pane.querySelector('[data-journal-record]'), index: i };
+      });
+
+      /* State. */
+      var state = { schema: 1, answers: {}, revealed: {}, active: '' };
+      var storeOk = true;
+      try {
+        var saved = JSON.parse(localStorage.getItem(key) || 'null');
+        if (saved && saved.schema === 1) {
+          state.answers = saved.answers || {};
+          state.revealed = saved.revealed || {};
+          state.active = saved.active || '';
+        }
+      } catch (e) { storeOk = false; }
+      var timer;
+      function persist() {
+        clearTimeout(timer);
+        try {
+          state.saved = new Date().toISOString();
+          localStorage.setItem(key, JSON.stringify(state));
+        } catch (e) { storeOk = false; warn.hidden = false; }
+      }
+      function persistSoon() { clearTimeout(timer); timer = setTimeout(persist, 300); }
+      window.addEventListener('pagehide', persist);
+
+      function chars(s) {
+        return s.boxes.reduce(function (n, b) { return n + b.ta.value.trim().length; }, 0);
+      }
+      function stageText(s) {
+        return s.boxes.map(function (b) { return b.ta.value.trim(); }).filter(Boolean).join('\n\n');
+      }
+
+      /* Toolbar and messages. */
+      var bar = document.createElement('div');
+      bar.className = 'bb-journal-bar';
+      function mkBtn(text, cls) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'btn ' + cls; b.textContent = text;
+        b.style.cssText = 'flex:1 1 9rem;width:auto;margin:0;padding:0.625rem 1rem;font-size:1rem;';
+        bar.appendChild(b);
+        return b;
+      }
+      var bWord = mkBtn('Save care record to Word Document', 'btn-primary');
+      var bCopy = mkBtn('Copy care record', 'btn-primary');
+      var bReset = mkBtn('Reset all', 'btn-outline-primary');
+      var status = document.createElement('p');
+      status.setAttribute('role', 'status');
+      status.setAttribute('aria-live', 'polite');
+      status.style.cssText = 'margin:0 0 .75rem;font-size:1rem;';
+      var warn = document.createElement('p');
+      warn.setAttribute('role', 'alert');
+      warn.style.cssText = 'margin:0 0 .75rem;font-size:1rem;color:#b02a37;font-weight:600;';
+      warn.textContent = 'Your notes could not be saved in this browser. You can still save them to Word.';
+      warn.hidden = storeOk;
+      /* Buttons sit below the whole tab set. */
+      var tabBody = wrap.querySelector('.tab-content');
+      var after = (tabBody && tabBody.parentNode === nav.parentNode) ? tabBody.nextSibling : nav.nextSibling;
+      var host = nav.parentNode;
+      bar.style.marginTop = '1rem';
+      host.insertBefore(bar, after);
+      host.insertBefore(status, after);
+      host.insertBefore(warn, after);
+      function say(t) { status.textContent = t; }
+
+      /* Restore, autosave and word counters. */
+      stages.forEach(function (s) {
+        s.boxes.forEach(function (b) {
+          if (typeof state.answers[b.id] === 'string') b.ta.value = state.answers[b.id];
+          var meta = null;
+          if (b.wordTarget) {
+            meta = document.createElement('p');
+            meta.style.cssText = 'margin:.25rem 0 0;font-size:1rem;';
+            b.ta.parentNode.insertBefore(meta, b.ta.nextSibling);
+          }
+          function count() {
+            if (!meta) return;
+            var w = (b.ta.value.trim().match(/\S+/g) || []).length;
+            meta.textContent = w + ' words (aim for about ' + b.wordTarget + ')';
+          }
+          count();
+          b.ta.addEventListener('input', function () {
+            state.answers[b.id] = b.ta.value;
+            persistSoon(); count(); refresh();
+          });
+          b.count = count;
+        });
+      });
+
+      /* Care record panels. */
+      function renderRecords() {
+        stages.forEach(function (s) {
+          if (!s.recordEl) return;
+          if (s.index === 0) { s.recordEl.hidden = true; return; }
+          s.recordEl.hidden = false;
+          s.recordEl.className = 'bb-journal-record';
+          s.recordEl.setAttribute('contenteditable', 'false');
+          s.recordEl.innerHTML = '';
+          var prev = stages.slice(0, s.index);
+          var filled = prev.filter(function (x) { return chars(x) > 0; }).length;
+          var d = document.createElement('details');
+          d.open = true;
+          var sm = document.createElement('summary');
+          sm.textContent = recordTitle + ' (' + filled + ' of ' + prev.length + ' earlier stages have notes)';
+          d.appendChild(sm);
+          prev.forEach(function (x) {
+            var h = document.createElement('p');
+            h.style.fontWeight = '700';
+            h.style.marginTop = '.75rem';
+            h.textContent = x.label;
+            d.appendChild(h);
+            var t = stageText(x);
+            var p = document.createElement('p');
+            p.style.whiteSpace = 'pre-wrap';
+            if (!t) { p.style.fontStyle = 'italic'; p.textContent = 'No entry yet.'; } else p.textContent = t;
+            d.appendChild(p);
+          });
+          s.recordEl.appendChild(d);
+        });
+      }
+
+      /* Gate on the compare accordion. */
+      stages.forEach(function (s) {
+        if (!s.acc) return;
+        var attr = s.acc.getAttribute('data-journal-gate');
+        s.gate = (attr == null || attr === '') ? gateDefault : Math.max(0, parseInt(attr, 10) || 0);
+        s.accBtn = s.acc.querySelector('.accordion-button');
+        s.gateMsg = document.createElement('p');
+        s.gateMsg.className = 'bb-journal-gate';
+        s.gateMsg.setAttribute('aria-live', 'polite');
+        s.gateMsg.hidden = true;
+        s.acc.parentNode.insertBefore(s.gateMsg, s.acc);
+        s.acc.addEventListener('shown.bs.collapse', function () {
+          state.revealed[s.pane.id] = true; persist();
+        });
+      });
+      function locked(s) {
+        return !!(s.acc && s.gate > 0 && chars(s) < s.gate && !state.revealed[s.pane.id]);
+      }
+      /* Bootstrap's delegated click handler runs in the capture phase on
+         document, so the gate listens on window (capture) to run first. */
+      window.addEventListener('click', function (e) {
+        var btn = e.target && e.target.closest ? e.target.closest('.accordion-button') : null;
+        if (!btn || !wrap.contains(btn)) return;
+        var s = stages.filter(function (x) { return x.accBtn === btn; })[0];
+        if (!s || !locked(s)) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        say(s.gateMsg.textContent);
+      }, true);
+
+      function refresh() {
+        stages.forEach(function (s) {
+          var trigger = qsa(document, '[data-bs-target="#' + s.pane.id + '"]')[0];
+          if (trigger) trigger.classList.toggle('bb-has-text', chars(s) > 0);
+          if (s.acc) {
+            var lk = locked(s);
+            if (s.accBtn) {
+              if (lk) s.accBtn.setAttribute('aria-disabled', 'true'); else s.accBtn.removeAttribute('aria-disabled');
+              s.accBtn.style.opacity = lk ? '.55' : '';
+            }
+            s.gateMsg.hidden = !lk;
+            s.gateMsg.textContent = lk ? ('Write at least ' + s.gate + ' characters to reveal. ' + chars(s) + ' so far.') : '';
+          }
+        });
+      }
+      renderRecords();
+      refresh();
+
+      wrap.addEventListener('shown.bs.tab', function (e) {
+        var t = e.target && e.target.getAttribute('data-bs-target');
+        if (t) { state.active = t.replace('#', ''); persist(); }
+        renderRecords(); refresh();
+      });
+      if (state.active && window.bootstrap && window.bootstrap.Tab) {
+        var trig = qsa(document, '[data-bs-target="#' + state.active + '"]')[0];
+        if (trig && !trig.classList.contains('active')) {
+          try { window.bootstrap.Tab.getOrCreateInstance(trig).show(); } catch (err) {}
+        }
+      }
+
+      /* Export. */
+      function recordPlain() {
+        var out = [title];
+        stages.forEach(function (s) {
+          out.push('', s.label);
+          s.lists.forEach(function (t, k) { out.push('  ' + (k + 1) + '. ' + t); });
+          s.boxes.forEach(function (b) {
+            b.prompts.forEach(function (p) { out.push('  ' + p); });
+            out.push('', b.ta.value.trim() || '(no entry yet)');
+          });
+        });
+        return out.join('\n');
+      }
+      function recordDoc() {
+        var f = 'font-family:Arial,sans-serif;';
+        var h = '<h1 style="' + f + 'font-size:20pt;">' + escHtml(title) + '</h1>';
+        if (subtitle) h += '<p style="' + f + 'color:#555;">' + escHtml(subtitle) + '</p>';
+        h += '<p style="' + f + 'color:#555;">Saved ' + escHtml(new Date().toLocaleDateString('en-IE', { day: 'numeric', month: 'long', year: 'numeric' })) + '</p>';
+        stages.forEach(function (s) {
+          h += '<h2 style="' + f + 'font-size:15pt;">' + escHtml(s.label) + '</h2>';
+          if (s.lists.length) h += '<ol style="' + f + 'color:#555;font-style:italic;">' + s.lists.map(function (t) { return '<li>' + escHtml(t) + '</li>'; }).join('') + '</ol>';
+          s.boxes.forEach(function (b) {
+            b.prompts.forEach(function (p) { h += '<p style="' + f + 'color:#555;font-style:italic;">' + escHtml(p) + '</p>'; });
+            var t = b.ta.value.trim();
+            h += t ? '<p style="' + f + 'font-size:12pt;line-height:1.5;">' + escHtml(t).replace(/\r?\n/g, '<br>') + '</p>'
+                   : '<p style="' + f + 'color:#777;">(no entry yet)</p>';
+          });
+        });
+        return '<html><head><meta charset="utf-8"><title>' + escHtml(title) + '</title></head><body>' + h + '</body></html>';
+      }
+      function anyText() { return stages.some(function (s) { return chars(s) > 0; }); }
+
+      bWord.addEventListener('click', function (e) {
+        e.preventDefault();
+        if (!anyText()) { say('Please write something before saving.'); return; }
+        downloadWordDoc(recordDoc(), fileName + '.doc');
+        say('Saved to Word.');
+      });
+      bCopy.addEventListener('click', function (e) {
+        e.preventDefault();
+        copyTextToClipboard(recordPlain(), function (ok) { say(ok ? 'Copied.' : 'Copy failed.'); });
+      });
+      bReset.addEventListener('click', function (e) {
+        e.preventDefault();
+        if (!window.confirm('Clear everything you have written in every stage?')) return;
+        stages.forEach(function (s) {
+          s.boxes.forEach(function (b) { b.ta.value = ''; if (b.count) b.count(); });
+        });
+        state.answers = {}; state.revealed = {};
+        stages.forEach(function (s) {
+          if (s.accBtn && !s.accBtn.classList.contains('collapsed')) s.accBtn.click();
+        });
+        persist(); renderRecords(); refresh(); say('All notes cleared.');
+      });
+    });
+  }
+  /* Linked journal — end                                                     */
 
   /* Enforce a 1rem minimum text size across dynamically inserted content. */
   function initMinFontGuard() {
@@ -3032,6 +3341,7 @@
     initTabPanelNav(root);
     initTabAccess(root);
     initInputBlocks(root);
+    initJournals(root);
     initMatchWidgets(root);
     initChoiceAndFitb(root);
     initOrderingAndMarkWords(root);

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- RCPI-BS-Block-Builder.html v1.0.10 (2026-12-14) -->
+<!-- RCPI-BS-Block-Builder.html v1.3.0 (2026-12-14) -->
 <html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -62,6 +62,85 @@
   .component-section {
     margin-bottom: 3rem;
   }
+
+  /* Split layout (v1.3.0): settings left, divider, one sticky live preview right (md and up) */
+  .split-on .container { max-width: min(1800px, 98vw); }
+  .split-on .component-section { display: none !important; }
+  .split-on .component-section.split-current { display: block !important; margin-bottom: 1.5rem; }
+  .split-bar, .split-divider { display: none; }
+  .split-on .split-label { flex-basis: 100%; font-size: 13px; font-weight: 700; color: #4b0f40; }
+  @media (min-width: 768px) {
+    .split-on .component-section.split-sec.split-current {
+      display: grid !important; grid-template-columns: var(--split-left, 270px) 11px minmax(0, 1fr);
+      column-gap: 0; align-items: start;
+    }
+    .split-on .split-sec > h2 { grid-column: 1; font-size: 15px; font-weight: 600; padding: 4px 10px; border-radius: 6px; margin: 0 0 12px; }
+    .split-on .split-sec > .split-ctl, .split-on .split-sec > .split-variants { grid-column: 1; }
+    .split-on .split-sec > .split-ctl {
+      margin: 0; padding: 10px 6px 12px 8px; border-left: 3px solid transparent; border-bottom: 1px solid #cdd5dc;
+      cursor: pointer; transition: background .12s; gap: 0.4rem 0.5rem;
+    }
+    .split-on .split-sec > .split-ctl:hover { background: #f1f5fb; }
+    .split-on .split-sec > .split-ctl.split-ctl-active { border-left-color: var(--bs-tertiary); background: #f7f3e6; }
+    .split-on .split-sec > .split-variants { cursor: default; border-bottom: 1px solid #cdd5dc; padding: 0 6px 12px 8px; margin: 0; }
+    .split-on .split-sec > .split-variants:hover { background: none; }
+    .split-on .split-ctl .btn { font-size: 12px; padding: 3px 9px; line-height: 1.4; min-height: 0; }
+    .split-on .split-ctl .btn i { font-size: 1em !important; }
+    .split-on .split-ctl .form-check-label, .split-on .split-ctl label { font-size: 12px; }
+    .split-on .split-ctl .item-counter { font-size: 12px !important; margin: 0 0.25rem !important; }
+    .split-on .split-ctl .copy-stack { margin-left: 0; align-items: flex-start; }
+    .split-on .split-ctl .copy-row { justify-content: flex-start; }
+    .split-on .split-ctl.split-inline .copy-stack { flex-direction: row; flex-wrap: wrap; margin-left: auto; align-items: center; }
+    .split-on .split-ctl .alert { font-size: 12px; }
+    .split-on .split-sec > .alert { grid-column: 1; font-size: 12px; margin: 8px 0; }
+    .split-on .split-divider {
+      display: block; grid-column: 2; grid-row: 1 / span 40; align-self: stretch; cursor: col-resize; touch-action: none;
+      background: linear-gradient(#cdd5dc, #cdd5dc) center / 1px 100% no-repeat; outline-offset: -2px;
+    }
+    .split-on .split-divider:hover, .split-on .split-divider:focus-visible, .split-on .split-divider.is-drag {
+      background: linear-gradient(#002d72, #002d72) center / 3px 100% no-repeat;
+    }
+    .split-on .split-right {
+      grid-column: 3; grid-row: 1 / span 40; position: sticky; top: var(--split-top, 4rem); align-self: start;
+      max-height: calc(100vh - var(--split-top, 4rem) - 0.5rem); display: flex; flex-direction: column; padding-left: 14px; min-width: 0;
+    }
+    .split-on .split-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding-bottom: 6px; margin-bottom: 8px; border-bottom: 1px solid #dee2e6; }
+    .split-title { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: #586064; margin-right: auto; }
+    .split-group { display: inline-flex; align-items: stretch; height: 24px; border: 1px solid #002d72; border-radius: 5px; overflow: hidden; }
+    .split-group button { display: inline-flex; align-items: center; margin: 0; min-height: 0; height: auto; border: 0; border-right: 1px solid #c9d6ea; border-radius: 0; background: #fff; color: #002d72; font-size: 11px; padding: 0 8px; line-height: 1; cursor: pointer; }
+    .split-group button:last-child { border-right: 0; }
+    .split-group button:hover { background: #f1f5fb; }
+    .split-group button[aria-pressed="true"] { background: #002d72; color: #fff; }
+    .split-zoom-val { display: inline-flex; align-items: center; justify-content: center; font-size: 11px; min-width: 40px; color: #202122; }
+    .split-live { overflow: auto; flex: 1 1 auto; min-height: 0; }
+    .split-live[hidden], .split-framebox[hidden] { display: none; }
+    .split-framebox { overflow: auto; flex: 1 1 auto; min-height: 0; border: 1px solid #cdd5dc; border-radius: 6px; background: #fff; align-self: flex-start; max-width: 100%; }
+    .split-frame { border: 0; display: block; background: #fff; }
+    .split-on .split-live > .split-pv:not(.split-pv-active) { display: none; }
+    .split-on .split-live > .split-pv { margin: 0 !important; }
+  }
+  @media (max-width: 767px) {
+    .split-on .split-live > .split-pv:not(.split-pv-active) { display: none; }
+  }
+  .split-on details.dont-use-group.split-hide { display: none; }
+
+  /* Start screen (v1.2.0): component tiles, shown before a component is picked */
+  #startScreen, #homeBtn { display: none; }
+  .split-on.split-home #startScreen { display: block; }
+  .split-on:not(.split-home) #homeBtn { display: inline-flex; align-items: center; }
+  .start-groups { display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: flex-start; }
+  .start-cat { font-weight: 700; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; color: #586064; margin: 0 0 5px; border-bottom: 2px dotted var(--bs-tertiary); padding-bottom: 2px; }
+  .start-tiles { display: flex; flex-wrap: wrap; gap: 5px; }
+  .start-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; width: 84px; min-height: 56px; padding: 4px 2px; background: #fff; border: 2px solid #cdd5dc; border-radius: 7px; font-size: 11px; line-height: 1.15; color: #202122; text-align: center; cursor: pointer; }
+  .start-tile:hover, .start-tile:focus-visible { border-color: #002d72; background: #f1f5fb; }
+  .start-tile svg { width: 36px; height: 24px; color: #002d72; }
+  .start-notinuse { margin-top: 10px; }
+  .start-notinuse > summary { cursor: pointer; font-weight: 600; font-size: 12px; color: #002d72; border: 2px dotted var(--bs-tertiary); border-radius: 8px; padding: 3px 10px; }
+  .start-notinuse .start-tiles { margin-top: 6px; }
+  .split-variants { display: none; }
+  .split-on .split-variants { display: block; }
+  .split-variants { border: 0; padding: 0 0 0 0.5rem; margin-bottom: 0.75rem; grid-column: 1; }
+  .split-variants legend { font-size: 13px; font-weight: 600; color: #4b0f40; float: none; width: auto; margin: 0 0 0.25rem; }
 
   /* Unified control bars (v1.0.3): add/remove left, copy/code stacked right, wraps at any width */
   .section-header, .component-controls {
@@ -202,12 +281,12 @@
 <div class="row-controls-sticky">
 <div class="d-flex justify-content-between align-items-center flex-nowrap" style="padding: 0.5rem 0;"><!-- Left side: Navigation and Filter -->
 <div class="d-flex align-items-center gap-2 flex-shrink-0">
-<div class="creator-component-nav-overlay"><button id="navToggle" class="btn btn-sm btn-outline-primary sticky-btn">&nbsp;<i class="fas fa-bars"></i> Sections </button>
+<button id="homeBtn" class="btn btn-sm btn-outline-primary sticky-btn" type="button">&larr; All components</button><div class="creator-component-nav-overlay"><button id="navToggle" class="btn btn-sm btn-outline-primary sticky-btn">&nbsp;<i class="fas fa-bars"></i> Sections </button>
 <div class="creator-nav-dropdown" id="navDropdown">
 <div class="creator-nav-grid" id="dynamicNavItems"><!-- Items will be populated dynamically --></div>
 </div>
 </div>
-<input type="text" id="componentFilter" class="form-control form-control-sm mb-0" placeholder="Search..." style="width: 6rem; min-width: 4rem;"> <button class="btn btn-sm btn-primary" id="quickSelectToggle"> Quick </button></div>
+<input type="text" id="componentFilter" class="form-control form-control-sm mb-0" placeholder="Search..." style="width: 6rem; min-width: 4rem;"> <button class="btn btn-sm btn-primary" id="quickSelectToggle"> Quick </button> <button class="btn btn-sm btn-primary" id="splitToggle" type="button" aria-pressed="true" title="Settings left, one live preview right">Split</button></div>
 <!-- Right side: Copy buttons with Row/Rows -->
 <div class="d-flex gap-1 flex-shrink-0"><button class="btn btn-secondary btn-sm sticky-btn text-nowrap" id="copyNewRowTinyMCE">1 Row</button> <button class="btn btn-secondary btn-sm sticky-btn text-nowrap" id="copy10RowsTinyMCE">10 Rows</button>
 <div class="dropdown flex-shrink-0"><button class="btn btn-sm btn-secondary dropdown-toggle" type="button" id="colorRowDropdown" data-bs-toggle="dropdown" aria-expanded="false"> Color Row</button>
@@ -236,10 +315,11 @@
 <p>Note: Do not use edit mode on this page.</p>
 </div>
 </div>
+<div id="startScreen" class="mb-4" aria-label="Choose a component"></div>
 <div class="component-section" data-name="Text and Lists">
 <h2>Text Columns</h2>
 <div class="section-header d-flex justify-content-between align-items-center mb-3">
-<div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-secondary copy-2-col-wysiwyg" data-label="2-Column" title="Copy: 2-Column" aria-label="Copy: 2-Column"><i class="bi bi-clipboard" aria-hidden="true"></i> 2-Column</button><button class="btn btn-sm btn-secondary copy-3-col-wysiwyg" data-label="3-Column" title="Copy: 3-Column" aria-label="Copy: 3-Column"><i class="bi bi-clipboard" aria-hidden="true"></i> 3-Column</button><button class="btn btn-sm btn-secondary copy-2-col-no-line-wysiwyg" data-label="2-Column No Line" title="Copy: 2-Column No Line" aria-label="Copy: 2-Column No Line"><i class="bi bi-clipboard" aria-hidden="true"></i> 2-Column No Line</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-secondary copy-2-col" data-label="2-Column Code" title="Code: 2-Column Code" aria-label="Code: 2-Column Code"><i class="bi bi-code-slash" aria-hidden="true"></i> 2-Column</button><button class="btn btn-sm btn-outline-secondary copy-3-col" data-label="3-Column Code" title="Code: 3-Column Code" aria-label="Code: 3-Column Code"><i class="bi bi-code-slash" aria-hidden="true"></i> 3-Column</button><button class="btn btn-sm btn-outline-secondary copy-2-col-no-line" data-label="2-Column No Line Code" title="Code: 2-Column No Line Code" aria-label="Code: 2-Column No Line Code"><i class="bi bi-code-slash" aria-hidden="true"></i> 2-Column No Line</button></div></div>
+<div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-secondary copy-2-col-wysiwyg" data-label="2-Column" title="Copy: 2-Column" aria-label="Copy: 2-Column"><i class="bi bi-clipboard" aria-hidden="true"></i> 2-Column</button><button class="btn btn-sm btn-secondary copy-3-col-wysiwyg" data-label="3-Column" title="Copy: 3-Column" aria-label="Copy: 3-Column"><i class="bi bi-clipboard" aria-hidden="true"></i> 3-Column</button><button class="btn btn-sm btn-secondary copy-2-col-no-line-wysiwyg" data-label="2-Column No Line" title="Copy: 2-Column No Line" aria-label="Copy: 2-Column No Line"><i class="bi bi-clipboard" aria-hidden="true"></i> 2-Col no line</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-secondary copy-2-col" data-label="2-Column Code" title="Code: 2-Column Code" aria-label="Code: 2-Column Code"><i class="bi bi-code-slash" aria-hidden="true"></i> 2-Column</button><button class="btn btn-sm btn-outline-secondary copy-3-col" data-label="3-Column Code" title="Code: 3-Column Code" aria-label="Code: 3-Column Code"><i class="bi bi-code-slash" aria-hidden="true"></i> 3-Column</button><button class="btn btn-sm btn-outline-secondary copy-2-col-no-line" data-label="2-Column No Line Code" title="Code: 2-Column No Line Code" aria-label="Code: 2-Column No Line Code"><i class="bi bi-code-slash" aria-hidden="true"></i> 2-Col no line</button></div></div>
 </div>
 <div class="row wysiwyg-mode">
 <div class="columns-2">
@@ -292,14 +372,14 @@
 <div class="component-section" data-name="Images">
 <h2>Images</h2>
 <div class="section-header d-flex justify-content-between align-items-center mb-3">
-<div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-secondary copy-image-placeholder-wysiwyg" data-label="Image Placeholder" title="Copy: Image Placeholder" aria-label="Copy: Image Placeholder"><i class="bi bi-clipboard" aria-hidden="true"></i> Image Placeholder</button><button class="btn btn-sm btn-secondary copy-decorative-image-placeholder-wysiwyg" data-label="Decorative Image Placeholder" title="Copy: Decorative Image Placeholder" aria-label="Copy: Decorative Image Placeholder"><i class="bi bi-clipboard" aria-hidden="true"></i> Decorative Image Placeholder</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-secondary copy-image-placeholder" data-label="Image Placeholder Code" title="Code: Image Placeholder Code" aria-label="Code: Image Placeholder Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Image Placeholder</button><button class="btn btn-sm btn-outline-secondary copy-decorative-image-placeholder" data-label="Decorative Image Placeholder Code" title="Code: Decorative Image Placeholder Code" aria-label="Code: Decorative Image Placeholder Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Decorative Image Placeholder</button></div></div>
+<div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-secondary copy-image-placeholder-wysiwyg" data-label="Image Placeholder" title="Copy: Image Placeholder" aria-label="Copy: Image Placeholder"><i class="bi bi-clipboard" aria-hidden="true"></i> Image</button><button class="btn btn-sm btn-secondary copy-decorative-image-placeholder-wysiwyg" data-label="Decorative Image Placeholder" title="Copy: Decorative Image Placeholder" aria-label="Copy: Decorative Image Placeholder"><i class="bi bi-clipboard" aria-hidden="true"></i> Decorative image</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-secondary copy-image-placeholder" data-label="Image Placeholder Code" title="Code: Image Placeholder Code" aria-label="Code: Image Placeholder Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Image</button><button class="btn btn-sm btn-outline-secondary copy-decorative-image-placeholder" data-label="Decorative Image Placeholder Code" title="Code: Decorative Image Placeholder Code" aria-label="Code: Decorative Image Placeholder Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Decorative image</button></div></div>
 </div>
 <figure class="wysiwyg-mode"><img src="https://placehold.co/1920x1080/EEE/31343C" alt="ALT TEXT NEEDED" class="img-fluid">
 <figcaption>Remember caption and alt text</figcaption>
 </figure>
 <h2>Image Columns</h2>
 <div class="section-header d-flex justify-content-between align-items-center mb-3">
-<div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-secondary copy-wide-img-left-col-wysiwyg" data-label="Image on Left" title="Copy: Image on Left" aria-label="Copy: Image on Left"><i class="bi bi-clipboard" aria-hidden="true"></i> Image on Left</button><button class="btn btn-sm btn-secondary copy-wide-img-col-wysiwyg" data-label="Image on Right" title="Copy: Image on Right" aria-label="Copy: Image on Right"><i class="bi bi-clipboard" aria-hidden="true"></i> Image on Right</button><button class="btn btn-sm btn-secondary copy-wide-img-left-col-decorative-wysiwyg" data-label="Decorative Left" title="Copy: Decorative Left" aria-label="Copy: Decorative Left"><i class="bi bi-clipboard" aria-hidden="true"></i> Decorative Left</button><button class="btn btn-sm btn-secondary copy-wide-img-col-decorative-wysiwyg" data-label="Decorative Right" title="Copy: Decorative Right" aria-label="Copy: Decorative Right"><i class="bi bi-clipboard" aria-hidden="true"></i> Decorative Right</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-secondary copy-wide-img-left-col" data-label="Image on Left Code" title="Code: Image on Left Code" aria-label="Code: Image on Left Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Image on Left</button><button class="btn btn-sm btn-outline-secondary copy-wide-img-col" data-label="Image on Right Code" title="Code: Image on Right Code" aria-label="Code: Image on Right Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Image on Right</button><button class="btn btn-sm btn-outline-secondary copy-wide-img-left-col-decorative" data-label="Decorative Left Code" title="Code: Decorative Left Code" aria-label="Code: Decorative Left Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Decorative Left</button><button class="btn btn-sm btn-outline-secondary copy-wide-img-col-decorative" data-label="Decorative Right Code" title="Code: Decorative Right Code" aria-label="Code: Decorative Right Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Decorative Right</button></div></div>
+<div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-secondary copy-wide-img-left-col-wysiwyg" data-label="Image on Left" title="Copy: Image on Left" aria-label="Copy: Image on Left"><i class="bi bi-clipboard" aria-hidden="true"></i> Image left</button><button class="btn btn-sm btn-secondary copy-wide-img-col-wysiwyg" data-label="Image on Right" title="Copy: Image on Right" aria-label="Copy: Image on Right"><i class="bi bi-clipboard" aria-hidden="true"></i> Image right</button><button class="btn btn-sm btn-secondary copy-wide-img-left-col-decorative-wysiwyg" data-label="Decorative Left" title="Copy: Decorative Left" aria-label="Copy: Decorative Left"><i class="bi bi-clipboard" aria-hidden="true"></i> Decor. left</button><button class="btn btn-sm btn-secondary copy-wide-img-col-decorative-wysiwyg" data-label="Decorative Right" title="Copy: Decorative Right" aria-label="Copy: Decorative Right"><i class="bi bi-clipboard" aria-hidden="true"></i> Decor. right</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-secondary copy-wide-img-left-col" data-label="Image on Left Code" title="Code: Image on Left Code" aria-label="Code: Image on Left Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Image left</button><button class="btn btn-sm btn-outline-secondary copy-wide-img-col" data-label="Image on Right Code" title="Code: Image on Right Code" aria-label="Code: Image on Right Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Image right</button><button class="btn btn-sm btn-outline-secondary copy-wide-img-left-col-decorative" data-label="Decorative Left Code" title="Code: Decorative Left Code" aria-label="Code: Decorative Left Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Decor. left</button><button class="btn btn-sm btn-outline-secondary copy-wide-img-col-decorative" data-label="Decorative Right Code" title="Code: Decorative Right Code" aria-label="Code: Decorative Right Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Decor. right</button></div></div>
 </div>
 <!-- START OF IMAGE ON RIGHT BLOCK -->
 <div class="row wysiwyg-mode">
@@ -317,7 +397,7 @@
 </div>
 <h2>Icon Columns</h2>
 <div class="section-header d-flex justify-content-between align-items-center mb-3">
-<div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-secondary copy-icon-left-col-wysiwyg" data-label="Icon on Left Layout" title="Copy: Icon on Left Layout" aria-label="Copy: Icon on Left Layout"><i class="bi bi-clipboard" aria-hidden="true"></i> Icon on Left Layout</button><button class="btn btn-sm btn-secondary copy-icon-col-wysiwyg" data-label="Icon on Right Layout" title="Copy: Icon on Right Layout" aria-label="Copy: Icon on Right Layout"><i class="bi bi-clipboard" aria-hidden="true"></i> Icon on Right Layout</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-secondary copy-icon-left-col" data-label="Icon on Left Layout Code" title="Code: Icon on Left Layout Code" aria-label="Code: Icon on Left Layout Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Icon on Left Layout</button><button class="btn btn-sm btn-outline-secondary copy-icon-col" data-label="Icon on Right Layout Code" title="Code: Icon on Right Layout Code" aria-label="Code: Icon on Right Layout Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Icon on Right Layout</button></div></div>
+<div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-secondary copy-icon-left-col-wysiwyg" data-label="Icon on Left Layout" title="Copy: Icon on Left Layout" aria-label="Copy: Icon on Left Layout"><i class="bi bi-clipboard" aria-hidden="true"></i> Icon left</button><button class="btn btn-sm btn-secondary copy-icon-col-wysiwyg" data-label="Icon on Right Layout" title="Copy: Icon on Right Layout" aria-label="Copy: Icon on Right Layout"><i class="bi bi-clipboard" aria-hidden="true"></i> Icon right</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-secondary copy-icon-left-col" data-label="Icon on Left Layout Code" title="Code: Icon on Left Layout Code" aria-label="Code: Icon on Left Layout Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Icon left</button><button class="btn btn-sm btn-outline-secondary copy-icon-col" data-label="Icon on Right Layout Code" title="Code: Icon on Right Layout Code" aria-label="Code: Icon on Right Layout Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Icon right</button></div></div>
 </div>
 <!-- Only Icon on Right preview is shown -->
 <div class="row wysiwyg-mode" id="icon-column-right">
@@ -351,9 +431,9 @@
 <div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-primary copy-primary-card-wysiwyg" data-label="Primary Card" title="Copy: Primary Card" aria-label="Copy: Primary Card"><i class="bi bi-clipboard" aria-hidden="true"></i> Copy</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-primary copy-primary-card" data-label="Primary Card Code" title="Code: Primary Card Code" aria-label="Code: Primary Card Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Code</button></div></div>
 </div>
 <div class="row wysiwyg-mode">
-<div class="card">
-<div class="card-body card-primary">
-<h3>Title&nbsp;</h3>
+<div class="card card-primary">
+<div class="card-body">
+<h3 class="card-title">Title&nbsp;</h3>
 <p>Content&nbsp;</p>
 </div>
 </div>
@@ -362,23 +442,23 @@
 <div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-secondary copy-secondary-card-wysiwyg" data-label="Secondary Card" title="Copy: Secondary Card" aria-label="Copy: Secondary Card"><i class="bi bi-clipboard" aria-hidden="true"></i> Copy</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-secondary copy-secondary-card" data-label="Secondary Card Code" title="Code: Secondary Card Code" aria-label="Code: Secondary Card Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Code</button></div></div>
 </div>
 <div class="row wysiwyg-mode">
-<div class="card">
-<div class="card-body card-secondary">
-<h3>Title&nbsp;</h3>
+<div class="card card-secondary">
+<div class="card-body">
+<h3 class="card-title">Title&nbsp;</h3>
 <p>Content&nbsp;</p>
 </div>
 </div>
 </div>
 <div class="component-controls mb-3">
+<div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-tertiary copy-tertiary-card-wysiwyg" data-label="Tertiary Card" title="Copy: Tertiary Card" aria-label="Copy: Tertiary Card"><i class="bi bi-clipboard" aria-hidden="true"></i> Copy</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-tertiary copy-tertiary-card" data-label="Tertiary Card Code" title="Code: Tertiary Card Code" aria-label="Code: Tertiary Card Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Code</button></div></div>
+</div>
 <div class="row wysiwyg-mode">
-<div class="card">
-<div class="card-body card-tertiary">
-<h3>Title&nbsp;</h3>
+<div class="card card-tertiary">
+<div class="card-body">
+<h3 class="card-title">Title&nbsp;</h3>
 <p>Content&nbsp;</p>
 </div>
 </div>
-</div>
-<div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-tertiary copy-tertiary-card-wysiwyg" data-label="Tertiary Card" title="Copy: Tertiary Card" aria-label="Copy: Tertiary Card"><i class="bi bi-clipboard" aria-hidden="true"></i> Copy</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-tertiary copy-tertiary-card" data-label="Tertiary Card Code" title="Code: Tertiary Card Code" aria-label="Code: Tertiary Card Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Code</button></div></div>
 </div>
 </div>
 <div class="component-section" data-name="Icon Cards">

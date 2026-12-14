@@ -1,4 +1,4 @@
-// utils.js — v1.3.10 (2026-12-14)
+// utils.js — v1.7.0 (2026-12-14)
 let headerStyle = 0;
 
 // Color Template Functionality
@@ -7068,4 +7068,245 @@ function initializeChartSection() {
       if (s.dataset.name.toLowerCase().indexOf(t) !== -1) openFor(s);
     });
   }, true);
+})();
+
+// Split layout (v1.7.0): start screen of component tiles, then settings on top and one live preview below.
+// Shows one section at a time. The preview stays hidden until an item is clicked (a section with a single item shows it straight away).
+(function () {
+  var KEY = 'rcpiBuilderSplit';
+  var CTL = '.section-header, .component-controls';
+  function isCtl(el) { return el.matches('h2, .section-header, .component-controls, .alert, hr'); }
+
+  function init() {
+    var sections = Array.prototype.slice.call(document.querySelectorAll('.component-section[data-name]'));
+    if (!sections.length) return;
+
+    // Classify direct children of each section; sections without a control bar stay as they are (e.g. Knowledge Checks)
+    sections.forEach(function (sec) {
+      var kids = Array.prototype.slice.call(sec.children);
+      if (!kids.some(function (k) { return k.matches(CTL); })) return;
+      sec.classList.add('split-sec');
+      // consecutive previews under one control bar are stacked in a single wrapper
+      var run = [];
+      kids.concat([null]).forEach(function (k) {
+        if (k && !isCtl(k)) { run.push(k); return; }
+        if (run.length > 1) {
+          var w = document.createElement('div'); w.className = 'split-stack';
+          run[0].parentNode.insertBefore(w, run[0]);
+          run.forEach(function (r) { w.appendChild(r); });
+        }
+        run = [];
+      });
+      kids = Array.prototype.slice.call(sec.children);
+      kids.forEach(function (k) { k.classList.add(isCtl(k) ? 'split-ctl' : 'split-pv'); });
+      kids.forEach(function (k) {
+        if (!k.classList.contains('split-ctl') || k.tagName === 'H2' || !k.matches(CTL)) return;
+        // label each control bar with the card or block it drives
+        var btns = k.querySelectorAll('button[data-label]');
+        var prevH = k.previousElementSibling, dup = prevH && prevH.tagName === 'H2' && btns.length && prevH.textContent.trim().toLowerCase() === btns[0].dataset.label.trim().toLowerCase();
+        if (btns.length && btns.length <= 2 && !dup) {
+          var l = document.createElement('div'); l.className = 'split-label'; l.textContent = btns[0].dataset.label;
+          k.insertBefore(l, k.firstChild);
+        }
+        // one or two buttons sit side by side
+        if (btns.length <= 2) k.classList.add('split-inline');
+      });
+      // pair each control (and heading) with the preview that follows it
+      kids.forEach(function (k, i) {
+        if (!k.classList.contains('split-ctl')) return;
+        var isHead = k.tagName === 'H2';
+        for (var j = i + 1; j < kids.length; j++) {
+          var n = kids[j];
+          if (n.classList.contains('split-pv')) { k._pv = n; break; }
+          if (n.tagName === 'H2' || (!isHead && n.matches(CTL))) break;
+        }
+      });
+      sec._pvs = kids.filter(function (k) { return k.classList.contains('split-pv'); });
+      sec._pvs.forEach(function (p) { p._prev = p.previousElementSibling; });
+    });
+
+    function activate(sec, pv) {
+      (sec._pvs || []).forEach(function (p) { p.classList.toggle('split-pv-active', p === pv); });
+      sec.querySelectorAll(':scope > .split-ctl').forEach(function (c) { c.classList.toggle('split-ctl-active', c._pv === pv && c.tagName !== 'H2'); });
+      sec.classList.toggle('split-has-pv', !!pv);
+    }
+    function reset(sec) {
+      // a section with one item shows it straight away; otherwise the preview waits for a click
+      activate(sec, sec._pvs.length === 1 ? sec._pvs[0] : null);
+    }
+
+    sections.forEach(function (sec) {
+      if (!sec.classList.contains('split-sec')) return;
+      ['click', 'focusin'].forEach(function (ev) {
+        sec.addEventListener(ev, function (e) {
+          var ctl = e.target.closest && e.target.closest('.split-ctl');
+          if (ctl && ctl.parentElement === sec && ctl._pv) activate(sec, ctl._pv);
+        });
+      });
+    });
+
+    // Preview area below the controls
+    function wrap(sec) {
+      if (sec._wrapped || !sec.classList.contains('split-sec')) return;
+      var right = document.createElement('div'); right.className = 'split-right';
+      right.innerHTML = '<div class="split-title">Preview</div><div class="split-live"></div>';
+      var live = right.querySelector('.split-live');
+      sec._pvs.forEach(function (p) { live.appendChild(p); });
+      sec.appendChild(right);
+      sec._right = right; sec._wrapped = true;
+      reset(sec);
+    }
+    function unwrap(sec) {
+      if (!sec._wrapped) return;
+      sec._pvs.forEach(function (p) { if (p._prev) p._prev.after(p); else sec.prepend(p); });
+      sec._right.remove(); sec._wrapped = false;
+      sec.classList.remove('split-has-pv');
+    }
+
+    // ── Start screen: one tile per component. Tiles with several versions get a radio group in the left panel. ──
+    var N = '#002d72', PL = '#c9d6ea';
+    var R = function (x, y, w, h, f) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="1.5"' + (f ? ' fill="' + f + '"' : '') + '/>'; };
+    var Pa = function () { return Array.prototype.map.call(arguments, function (d) { return '<path d="' + d + '"/>'; }).join(''); };
+    var L = function (x, w, ys) { return Pa.apply(null, ys.map(function (y) { return 'M' + x + ' ' + y + 'h' + w; })); };
+    var C = function (x, y, r, f) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '"' + (f ? ' fill="' + f + '"' : '') + '/>'; };
+    var pic = function (x) { return R(x, 5, 18, 22) + Pa('M' + (x + 2) + ' 23l5-7 4 5 3-3 3 5'); };
+    // [group, tile name, art, [[section data-name, radio label], ...]]
+    var TILES = [
+      ['Text and lists', 'Text columns', L(5, 15, [8, 14, 20, 26]) + L(28, 15, [8, 14, 20, 26]), [['Text and Lists']]],
+      ['Text and lists', 'Icon lists', [6, 16, 26].map(function (y) { return C(8, y, 3.2, N) + L(17, 26, [y]); }).join(''), [['Icon Lists']]],
+      ['Images and icons', 'Images', pic(4) + L(28, 16, [9, 16, 23]), [['Images']]],
+      ['Cards', 'Cards', R(8, 4, 32, 24) + L(13, 14, [11]) + L(13, 22, [17, 22]), [['Cards']]],
+      ['Cards', 'Icon cards', R(4, 5, 40, 22) + C(13, 16, 4.5, N) + L(23, 16, [12, 18]), [['Icon Cards']]],
+      ['Cards', 'Semantic cards', R(4, 5, 40, 22) + R(4, 5, 13, 22, PL) + C(10.5, 16, 3.5) + L(22, 18, [12, 18]), [['Semantic Cards']]],
+      ['Data', 'Tables', R(5, 5, 38, 22) + Pa('M5 12h38', 'M5 19h38', 'M18 5v22', 'M30 5v22'), [['Tables']]],
+      ['Data', 'Charts', Pa('M6 27h36') + R(9, 15, 6, 12, N) + R(20, 8, 6, 19) + R(31, 18, 6, 9, N), [['Charts']]],
+      ['Interactive', 'Accordions', R(6, 3, 36, 7, PL) + R(6, 13, 36, 7) + R(6, 23, 36, 7), [['Accordions', 'Standard'], ['Numbered Accordions', 'Numbered'], ['Icon Accordions', 'Icon']]],
+      ['Interactive', 'Tabs', R(5, 4, 12, 7, N) + R(18, 4, 12, 7) + R(31, 4, 12, 7) + R(5, 11, 38, 17), [['Tabs', 'Horizontal'], ['Vertical Tabs', 'Vertical']]],
+      ['Interactive', 'Carousels', R(11, 5, 26, 19) + Pa('M6 11l-3 4 3 4', 'M42 11l3 4-3 4', 'M20 29h1', 'M24 29h1', 'M28 29h1'), [['Text Carousels', 'Text'], ['Image Carousels', 'Image']]],
+      ['Interactive', 'Flip cards', R(5, 7, 17, 18, PL) + R(26, 7, 17, 18) + Pa('M20 5c4-4 8-4 11 0', 'M31 1v4h-4'), [['Flipcards']]],
+      ['Interactive', 'Click and reveal', R(14, 3, 20, 9, N) + R(8, 17, 32, 12) + Pa('M24 12v4'), [['Click and Reveal']]],
+      ['Interactive', 'Reveal tables', R(5, 5, 38, 22) + Pa('M5 12h38', 'M5 19h38', 'M22 5v22') + R(26, 13.5, 13, 4, N), [['Reveal Tables']]],
+      ['Interactive', 'Timeline', Pa('M12 3v26') + [7, 16, 25].map(function (y) { return C(12, y, 3, N) + L(20, 22, [y]); }).join(''), [['Timeline']]],
+      ['Not in use', 'Image hotspots', R(5, 4, 38, 24) + C(16, 14, 3, N) + C(32, 20, 3, N), [['Image Hotspots']]],
+      ['Not in use', 'Knowledge checks', R(7, 3, 34, 26) + L(12, 24, [9]) + R(12, 15, 24, 9, PL), [['Knowledge Checks']]]
+    ];
+    var secByName = {};
+    sections.forEach(function (s) { secByName[s.dataset.name] = s; });
+
+    function buildStart() {
+      var host = document.getElementById('startScreen');
+      if (!host) return;
+      var order = []; TILES.forEach(function (t) { if (order.indexOf(t[0]) < 0) order.push(t[0]); });
+      var wrap = document.createElement('div'); wrap.className = 'start-groups';
+      var notInUse = document.createElement('details'); notInUse.className = 'start-notinuse';
+      notInUse.innerHTML = '<summary>Not in use</summary><div class="start-tiles"></div>';
+      order.forEach(function (g) {
+        var members = TILES.filter(function (t) { return t[0] === g && t[3].every(function (v) { return secByName[v[0]]; }); });
+        if (!members.length) return;
+        var box = g === 'Not in use' ? notInUse.querySelector('.start-tiles') : (function () {
+          var d = document.createElement('div'); d.className = 'start-group';
+          d.innerHTML = '<div class="start-cat"></div><div class="start-tiles"></div>';
+          d.firstChild.textContent = g; wrap.appendChild(d); return d.lastChild; })();
+        members.forEach(function (t) {
+          var b = document.createElement('button'); b.type = 'button'; b.className = 'start-tile';
+          b.dataset.search = (t[1] + ' ' + t[3].map(function (v) { return v[0] + ' ' + (v[1] || ''); }).join(' ')).toLowerCase();
+          b.innerHTML = '<svg viewBox="0 0 48 32" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">' + t[2] + '</svg><span></span>';
+          b.querySelector('span').textContent = t[1];
+          b.addEventListener('click', function () { setCurrent(t[3][0][0]); });
+          box.appendChild(b);
+        });
+        // radio group for tiles with several versions, placed at the top of each version's section
+        members.forEach(function (t) {
+          if (t[3].length < 2) return;
+          t[3].forEach(function (v) {
+            var sec = secByName[v[0]]; var h = sec.querySelector(':scope > h2');
+            var fs = document.createElement('fieldset'); fs.className = 'split-ctl split-variants';
+            var lg = document.createElement('legend'); lg.textContent = t[1] + ': choose a style'; fs.appendChild(lg);
+            t[3].forEach(function (w) {
+              var lab = document.createElement('label'); lab.className = 'form-check-label me-3';
+              var r = document.createElement('input'); r.type = 'radio'; r.className = 'form-check-input me-1';
+              r.name = 'variant-' + v[0]; r.checked = w[0] === v[0];
+              r.addEventListener('change', function () { if (r.checked) setCurrent(w[0]); });
+              lab.appendChild(r); lab.appendChild(document.createTextNode(w[1])); fs.appendChild(lab);
+            });
+            sec.insertBefore(fs, h ? h.nextSibling : sec.firstChild);
+          });
+        });
+      });
+      host.appendChild(wrap); host.appendChild(notInUse);
+    }
+
+    function filterTiles(t) {
+      document.querySelectorAll('#startScreen .start-tile').forEach(function (b) { b.hidden = !!t && b.dataset.search.indexOf(t) < 0; });
+      document.querySelectorAll('#startScreen .start-group').forEach(function (g) {
+        g.hidden = !g.querySelector('.start-tile:not([hidden])');
+      });
+      var d = document.querySelector('#startScreen .start-notinuse');
+      if (d) { var any = d.querySelector('.start-tile:not([hidden])'); d.hidden = !any; if (t && any) d.open = true; }
+    }
+
+    function setCurrent(name) {
+      document.body.classList.toggle('split-home', !name);
+      sections.forEach(function (s) { s.classList.toggle('split-current', !!name && s.dataset.name === name); });
+      var cur = name && secByName[name];
+      if (cur && cur._wrapped) reset(cur);
+      document.querySelectorAll('details.dont-use-group').forEach(function (d) {
+        var has = !!d.querySelector('.split-current');
+        d.classList.toggle('split-hide', !has);
+        if (has) d.open = true;
+      });
+      document.querySelectorAll('#dynamicNavItems .creator-nav-item').forEach(function (b) {
+        b.classList.toggle('active', b.dataset.filter === (name || ''));
+      });
+      if (document.body.classList.contains('split-on')) window.scrollTo({ top: 0 });
+    }
+
+    function apply(on) {
+      document.body.classList.toggle('split-on', on);
+      var t = document.getElementById('splitToggle');
+      if (t) { t.setAttribute('aria-pressed', on ? 'true' : 'false'); t.classList.toggle('btn-primary', on); t.classList.toggle('btn-outline-primary', !on); }
+      sections.forEach(function (s) { on ? wrap(s) : unwrap(s); });
+      if (on) { if (!document.querySelector('.component-section.split-current')) setCurrent(null); }
+      else document.querySelectorAll('details.dont-use-group').forEach(function (d) { d.classList.remove('split-hide'); });
+    }
+
+    var nav = document.getElementById('dynamicNavItems');
+    if (nav) nav.addEventListener('click', function (e) {
+      var b = e.target.closest('.creator-nav-item');
+      if (!b || !document.body.classList.contains('split-on')) return;
+      setCurrent(b.dataset.filter ? b.dataset.filter : null);
+    }, true);
+
+    var filter = document.getElementById('componentFilter');
+    if (filter) filter.addEventListener('input', function () {
+      if (!document.body.classList.contains('split-on')) return;
+      var t = filter.value.trim().toLowerCase();
+      if (document.body.classList.contains('split-home')) { filterTiles(t); return; }
+      if (!t) return;
+      var hit = sections.filter(function (s) { return s.dataset.name.toLowerCase().indexOf(t) !== -1; })[0];
+      if (hit) setCurrent(hit.dataset.name);
+    });
+    if (filter) filter.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' || !document.body.classList.contains('split-home')) return;
+      var vis = Array.prototype.filter.call(document.querySelectorAll('#startScreen .start-tile'), function (b) { return !b.hidden; });
+      if (vis.length === 1) vis[0].click();
+    });
+    var homeBtn = document.getElementById('homeBtn');
+    if (homeBtn) homeBtn.addEventListener('click', function () { if (filter) filter.value = ''; filterTiles(''); setCurrent(null); });
+
+    var toggle = document.getElementById('splitToggle');
+    if (toggle) toggle.addEventListener('click', function () {
+      var on = !document.body.classList.contains('split-on');
+      try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch (err) {}
+      apply(on);
+    });
+
+    buildStart();
+    var saved = null; try { saved = localStorage.getItem(KEY); } catch (err) {}
+    apply(saved !== 'off');
+  }
+
+  // Run after element-creator.js has built the section nav
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(init, 50); });
+  else setTimeout(init, 50);
 })();
