@@ -4,8 +4,9 @@
  * Copyright 2011-2024 The Bootstrap Authors
  * Licensed under MIT (https://github.com/twbs/bootstrap/blob/main/LICENSE)
  */
-/* Custom build v1.1.0 (2026-10-07)
- * v1.1.0: numbered-accordion counter, badge and radius rules scoped to direct children (nested accordions no longer numbered)
+/* Custom build v1.1.1 (2026-12-14)
+ * v1.1.1: added opt-in theme classes (.theme-square, .theme-flat, .theme-compact, .theme-airy) and semantic cards (.card-sem-*, icons in icons/semantic/)
+ * v1.1.0 (2026-10-07): numbered-accordion counter, badge and radius rules scoped to direct children (nested accordions no longer numbered)
  */
 
 
@@ -15024,5 +15025,157 @@ fieldset:disabled .btn {
 /* RCPI knowledge checks (word bank) — styles end */
 
 
+
+/* ==========================================================================
+   Theme options and semantic cards (v1.1.1, 2026-12-14)
+   Theme options are OFF by default: add the class to the page wrapper (or
+   html/body) to turn one on. Existing pages are unchanged.
+     .theme-square    square corners
+     .theme-flat      no drop shadows
+     .theme-compact   tighter spacing      .theme-airy   looser spacing
+   Palette: set --bs-primary / --bs-secondary / --bs-tertiary in :root on the
+   page; light, dark and text variants follow. To hand-tune one, also set
+   --bs-<colour>-light, -dark or -text in :root on the page (later rule wins).
+   Semantic cards (new programmes only): .card-sem + .card-sem-<type>.
+   Icons load from icons/semantic/ next to this file (like fonts/).
+   ========================================================================== */
+
+/* ---- Theme: square corners ---- */
+.theme-square {
+    --bs-border-radius: 0;
+    --bs-border-radius-sm: 0;
+    --bs-border-radius-lg: 0;
+    --bs-border-radius-xl: 0;
+    --bs-border-radius-xxl: 0;
+    --bs-border-radius-2xl: 0;
+    --bs-border-radius-pill: 0;
+}
+.theme-square kbd,
+.theme-square .btn-close,
+.theme-square .alt-button,
+.theme-square .alt-popover,
+.theme-square .fullscreen-icon,
+.theme-square .reflection-text,
+.theme-square .save-reflection,
+.theme-square .form-check-input[type=checkbox],
+.theme-square .form-range::-webkit-slider-thumb,
+.theme-square .form-range::-webkit-slider-runnable-track {
+    border-radius: 0;
+}
+.theme-square .form-range::-moz-range-thumb,
+.theme-square .form-range::-moz-range-track {
+    border-radius: 0;
+}
+
+/* ---- Theme: flat (no drop shadows) ---- */
+.theme-flat {
+    --bs-box-shadow: none;
+    --bs-box-shadow-sm: none;
+    --bs-box-shadow-lg: none;
+}
+.theme-flat .shadow,
+.theme-flat .shadow-sm,
+.theme-flat .shadow-lg {
+    box-shadow: none !important;
+}
+
+/* ---- Theme: spacing density ---- */
+.theme-compact {
+    --space-block-sm: 0.75rem;
+    --space-block-md: 1rem;
+    --space-block-lg: 1.5rem;
+    --bs-body-line-height: 1.4;
+    line-height: var(--bs-body-line-height);
+}
+.theme-airy {
+    --space-block-sm: 1.25rem;
+    --space-block-md: 2rem;
+    --space-block-lg: 3.5rem;
+    --bs-body-line-height: 1.65;
+    line-height: var(--bs-body-line-height);
+}
+@media (max-width: 576px) {
+    .theme-compact { --space-block-sm: 0.5rem; --space-block-md: 0.75rem; --space-block-lg: 1rem; }
+    .theme-airy { --space-block-sm: 1rem; --space-block-md: 1.25rem; --space-block-lg: 2rem; }
+}
+
+/* ---- Semantic cards ---- */
+:root {
+    --sem-navy: var(--bs-primary);
+    --sem-gold: var(--bs-tertiary);
+    --sem-gold-text: #766236;
+    --sem-grey: #55606e;
+    --sem-red: #a32d2d;
+}
+
+.card-sem {
+    --sem-c: var(--sem-navy);
+    --sem-text: var(--sem-navy);
+    --sem-tint: 12%;
+    --sem-line: 45%;
+    border: 1px solid color-mix(in srgb, var(--sem-c) var(--sem-line), white);
+    overflow: hidden;
+}
+.card-sem .icon-column {
+    background-color: color-mix(in srgb, var(--sem-c) var(--sem-tint), white);
+}
+.card-sem .icon-column::before {
+    content: "";
+    display: block;
+    width: min(100%, 3.5rem);
+    aspect-ratio: 1 / 1;
+    background: var(--sem-icon) center / contain no-repeat;
+}
+.card-sem .eyebrow {
+    margin: 0 0 0.2rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--sem-text) !important;
+}
+
+/* Colour groups */
+.card-sem-gold {
+    --sem-c: var(--sem-gold);
+    --sem-text: var(--sem-gold-text);
+    --sem-tint: 18%;
+    --sem-line: 60%;
+}
+.card-sem-grey {
+    --sem-c: var(--sem-grey);
+    --sem-text: var(--sem-grey);
+}
+.card-sem-red {
+    --sem-c: var(--sem-red);
+    --sem-text: var(--sem-red);
+    --sem-tint: 10%;
+    --sem-line: 100%;
+    border-width: 2px;
+}
+/* Solid navy column for summary-type cards */
+.card-sem-solid .icon-column {
+    background-color: var(--sem-navy);
+}
+
+/* Types: group + icon */
+.card-sem-key-point          { --sem-icon: url('icons/semantic/key-point.svg'); }
+.card-sem-pause              { --sem-icon: url('icons/semantic/pause.svg'); }
+.card-sem-summary            { --sem-icon: url('icons/semantic/summary.svg'); }
+.card-sem-next               { --sem-icon: url('icons/semantic/next.svg'); }
+.card-sem-in-practice        { --sem-icon: url('icons/semantic/in-practice.svg'); }
+.card-sem-lived-experience   { --sem-icon: url('icons/semantic/lived-experience.svg'); }
+.card-sem-example            { --sem-icon: url('icons/semantic/example.svg'); }
+.card-sem-communication      { --sem-icon: url('icons/semantic/communication.svg'); }
+.card-sem-prescribing        { --sem-icon: url('icons/semantic/prescribing.svg'); }
+.card-sem-confidentiality    { --sem-icon: url('icons/semantic/confidentiality.svg'); }
+.card-sem-decision-point     { --sem-icon: url('icons/semantic/decision-point.svg'); }
+.card-sem-note               { --sem-icon: url('icons/semantic/note.svg'); }
+.card-sem-glossary           { --sem-icon: url('icons/semantic/glossary.svg'); }
+.card-sem-national-guideline { --sem-icon: url('icons/semantic/national-guideline.svg'); }
+.card-sem-legislation        { --sem-icon: url('icons/semantic/legislation.svg'); }
+.card-sem-geographical-context { --sem-icon: url('icons/semantic/geographical-context.svg'); }
+.card-sem-evolving-evidence  { --sem-icon: url('icons/semantic/evolving-evidence.svg'); }
+.card-sem-safety-alert       { --sem-icon: url('icons/semantic/safety-alert.svg'); }
 
 /*# sourceMappingURL=bootstrap.min.css.map */
