@@ -1,4 +1,4 @@
-// utils.js — v1.3.5 (2026-12-08)
+// utils.js — v1.3.10 (2026-12-14)
 let headerStyle = 0;
 
 // Color Template Functionality
@@ -2730,7 +2730,7 @@ function generateCardCode(cardType) {
   
   return `
 <div class="col-12">
-  <div class="card ${cardClass}" contenteditable="false">
+  <div class="card ${cardClass}${bandClass(cardType)}" contenteditable="false">
     <div class="card-body">
       <h3 class="card-title" contenteditable="false"><span contenteditable="true">CardTitle </span></h3>
     <div contenteditable="true">
@@ -2740,6 +2740,86 @@ function generateCardCode(cardType) {
   </div>
 </div>
 `;
+}
+
+// Left-band option (v1.3.6): the "Left band" checkbox next to the white and primary card copy buttons
+function bandClass(cardType) {
+  const cb = document.querySelector(`.band-toggle[data-card="${cardType}"]`);
+  return cb && cb.checked ? ' card-band-left' : '';
+}
+
+// Semantic cards (v1.3.6): one list drives the dropdown, the preview and the copied code.
+// cls = group classes added after card-sem-<slug>. Icons come from CSS (icons/semantic/), label is locked text.
+const SEMANTIC_CARD_TYPES = [
+  { slug: 'key-point', label: 'Key point', group: 'Core learning', cls: '', use: "The most important thing or things the learner should take from a section.", also: "principles, rules of thumb" },
+  { slug: 'pause', label: 'Pause and consider', group: 'Core learning', cls: '', use: "A question or prompt for the learner to stop and think about. It can lead into a text entry reflection below it.", also: "discussion prompts, self-checks, scenarios to weigh up" },
+  { slug: 'summary', label: 'Key takeaways', group: 'Core learning', cls: 'card-sem-solid', use: "A short recap of the points to remember at the end of a section.", also: "checklists, section recaps" },
+  { slug: 'next', label: 'Next', group: 'Core learning', cls: 'card-sem-solid', use: "A signpost to the next page or week, so the learner knows what is coming.", also: "previews, preparation, related pages" },
+  { slug: 'in-practice', label: 'In practice', group: 'People and practice', cls: 'card-sem-gold', use: "Patient-related practice: what the content means when seeing or managing patients.", also: "clinic tips, patient scenarios, management pathways" },
+  { slug: 'example', label: 'Example', group: 'People and practice', cls: 'card-sem-gold', use: "A brief non-patient example or scenario that illustrates a concept.", also: "workplace cases, worked calculations, process examples" },
+  { slug: 'communication', label: 'Communication', group: 'People and practice', cls: 'card-sem-gold', use: "Suggested wording for a conversation with a patient, worker or colleague.", also: "scripts, explaining results, breaking bad news" },
+  { slug: 'lived-experience', label: 'Lived experience', group: 'People and practice', cls: 'card-sem-gold', use: "A patient or worker voice, such as a quote, short story or audio clip.", also: "patient quotes, worker stories, audio clips" },
+  { slug: 'prescribing', label: 'Prescribing', group: 'People and practice', cls: 'card-sem-gold', use: "Medicines points, including prescribing in pregnancy and breastfeeding.", also: "dosing, interactions, monitoring, side effects" },
+  { slug: 'confidentiality', label: 'Ethics and consent', group: 'People and practice', cls: 'card-sem-gold', use: "Ethical and consent points, such as confidentiality, dual obligations and reports to third parties.", also: "consent, disclosure, reporting duties" },
+  { slug: 'decision-point', label: 'Decision point', group: 'People and practice', cls: 'card-sem-gold', use: "A point where the learner has to make a judgement, such as fitness, restrictions, adjustments or when to refer.", also: "non-urgent referral, return to work, adjustments" },
+  { slug: 'note', label: 'Note', group: 'Reference', cls: 'card-sem-grey', use: "A caveat, nuance or exception to what was just said.", also: "exceptions, limitations, clarifications" },
+  { slug: 'glossary', label: 'Glossary', group: 'Reference', cls: 'card-sem-grey', use: "The definition of a new term, where it first appears.", also: "abbreviations, technical terms, plain-language versions" },
+  { slug: 'national-guideline', label: 'Guideline', group: 'Reference', cls: 'card-sem-grey', use: "What a national or international guideline recommends, with the reference.", also: "recommendations, algorithms, standards" },
+  { slug: 'legislation', label: 'Legislation', group: 'Reference', cls: 'card-sem-grey', use: "The relevant Act, regulation or code of practice and what it requires.", also: "employer duties, worker rights, statutory requirements" },
+  { slug: 'geographical-context', label: 'Geographical context', group: 'Reference', cls: 'card-sem-grey', use: "How something works in a particular country, health system or workplace.", also: "local services, regional data, national pathways" },
+  { slug: 'evolving-evidence', label: 'Evolving evidence', group: 'Reference', cls: 'card-sem-grey', use: "An area where evidence or guidance is changing or contested.", also: "pending guidance, conflicting studies, check-for-updates" },
+  { slug: 'safety-alert', label: 'Safety alert', group: 'Safety', cls: 'card-sem-red', use: "A warning sign or risk that needs urgent action or escalation. Use sparingly so it keeps its impact.", also: "red flags, urgent referral triggers" }
+];
+
+function generateSemanticCardCode(slug) {
+  const t = SEMANTIC_CARD_TYPES.find(x => x.slug === slug) || SEMANTIC_CARD_TYPES[0];
+  const cls = ['card', 'card-with-icon', 'card-sem', `card-sem-${t.slug}`].concat(t.cls ? [t.cls] : []).join(' ');
+  return `
+<div class="col-12">
+  <div class="${cls}" contenteditable="false">
+    <div class="card-body d-flex">
+      <div class="icon-column"><i aria-hidden="true"></i></div>
+      <div class="content-column">
+        <p class="eyebrow" contenteditable="false">${t.label}</p>
+        <h3 class="card-title" contenteditable="false"><span contenteditable="true">CardTitle </span></h3>
+      <div contenteditable="true">
+        <p class="card-text">Content </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+`;
+}
+
+function initializeSemanticCards() {
+  const select = document.getElementById('semanticCardType');
+  const preview = document.getElementById('semanticCardPreview');
+  if (!select || !preview) return;
+  let group = null, og = null;
+  SEMANTIC_CARD_TYPES.forEach(t => {
+    if (t.group !== group) { og = document.createElement('optgroup'); og.label = t.group; select.appendChild(og); group = t.group; }
+    const o = document.createElement('option'); o.value = t.slug; o.textContent = t.label; og.appendChild(o);
+  });
+  const help = document.getElementById('semanticCardUse');
+  const render = () => {
+    preview.innerHTML = generateSemanticCardCode(select.value).replace(/ contenteditable="(true|false)"/g, '');
+    const t = SEMANTIC_CARD_TYPES.find(x => x.slug === select.value);
+    if (help && t) {
+      help.innerHTML = '';
+      const a = document.createElement('p'); a.className = 'mb-1';
+      const ab = document.createElement('strong'); ab.textContent = 'Use for: '; a.appendChild(ab); a.appendChild(document.createTextNode(t.use));
+      const b = document.createElement('p'); b.className = 'mb-0';
+      const bb = document.createElement('strong'); bb.textContent = 'Other uses: '; b.appendChild(bb); b.appendChild(document.createTextNode(t.also));
+      help.appendChild(a); help.appendChild(b);
+    }
+  };
+  select.addEventListener('change', render);
+  render();
+  const htmlBtn = document.querySelector('.copy-semantic-card');
+  const wysBtn = document.querySelector('.copy-semantic-card-wysiwyg');
+  if (htmlBtn) htmlBtn.addEventListener('click', () => universalCopy(generateSemanticCardCode(select.value), false));
+  if (wysBtn) wysBtn.addEventListener('click', () => universalCopy(generateSemanticCardCode(select.value), true));
 }
 
 function generateIconCardCode(cardType) {
@@ -2778,6 +2858,16 @@ function generateIconCardCode(cardType) {
 
 function initializeCardSection() {
   const cardTypes = ['white', 'primary', 'secondary', 'tertiary'];
+
+  // Left-band option: toggles the preview; the copied code reads the same checkbox (bandClass)
+  document.querySelectorAll('.band-toggle').forEach(cb => {
+    cb.addEventListener('change', () => {
+      const target = document.querySelector(`.component-section[data-name="Cards"] .card-${cb.dataset.card}`);
+      if (target) target.classList.toggle('card-band-left', cb.checked);
+    });
+  });
+
+  initializeSemanticCards();
   
   // Regular cards
   cardTypes.forEach(cardType => {

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- RCPI-BS-Block-Builder.html v1.0.5 (2026-12-08) -->
+<!-- RCPI-BS-Block-Builder.html v1.0.10 (2026-12-14) -->
 <html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -335,6 +335,7 @@
 <div class="component-section" data-name="Cards">
 <h2>Cards</h2>
 <div class="component-controls mb-3">
+<div><label class="form-check-label small"><input type="checkbox" class="form-check-input me-1 band-toggle" data-card="white"> Left band</label></div>
 <div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-outline-primary copy-white-card-wysiwyg" data-label="White Card" title="Copy: White Card" aria-label="Copy: White Card"><i class="bi bi-clipboard" aria-hidden="true"></i> Copy</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-primary copy-white-card" data-label="White Card Code" title="Code: White Card Code" aria-label="Code: White Card Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Code</button></div></div>
 </div>
 <div class="row wysiwyg-mode">
@@ -346,6 +347,7 @@
 </div>
 </div>
 <div class="component-controls mb-3">
+<div><label class="form-check-label small"><input type="checkbox" class="form-check-input me-1 band-toggle" data-card="primary"> Left band</label></div>
 <div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-primary copy-primary-card-wysiwyg" data-label="Primary Card" title="Copy: Primary Card" aria-label="Copy: Primary Card"><i class="bi bi-clipboard" aria-hidden="true"></i> Copy</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-primary copy-primary-card" data-label="Primary Card Code" title="Code: Primary Card Code" aria-label="Code: Primary Card Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Code</button></div></div>
 </div>
 <div class="row wysiwyg-mode">
@@ -429,6 +431,16 @@
 </div>
 </div>
 </div>
+</div>
+<!-- Semantic Cards Section (v1.0.6) -->
+<div class="component-section" data-name="Semantic Cards">
+<h2>Semantic Cards</h2>
+<div class="component-controls mb-3">
+<div><label for="semanticCardType" class="form-label mb-0 me-2">Card type</label><select id="semanticCardType" class="form-select form-select-sm w-auto"></select></div>
+<div class="copy-stack"><div class="copy-row"><button class="btn btn-sm btn-primary copy-semantic-card-wysiwyg" data-label="Semantic Card" title="Copy: Semantic Card" aria-label="Copy: Semantic Card"><i class="bi bi-clipboard" aria-hidden="true"></i> Copy</button></div><div class="copy-row"><button class="btn btn-sm btn-outline-primary copy-semantic-card" data-label="Semantic Card Code" title="Code: Semantic Card Code" aria-label="Code: Semantic Card Code"><i class="bi bi-code-slash" aria-hidden="true"></i> Code</button></div></div>
+</div>
+<div id="semanticCardUse" class="alert alert-light border small mb-3" role="note" aria-live="polite"></div>
+<div class="row wysiwyg-mode" id="semanticCardPreview"></div>
 </div>
 <!-- Accordion Section -->
 <div class="component-section" data-name="Accordions">
