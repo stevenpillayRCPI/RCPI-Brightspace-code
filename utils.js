@@ -1,4 +1,4 @@
-// utils.js — v1.7.0 (2026-12-14)
+// utils.js — v1.7.1 (2026-12-15)
 let headerStyle = 0;
 
 // Color Template Functionality
@@ -2732,8 +2732,8 @@ function generateCardCode(cardType) {
 <div class="col-12">
   <div class="card ${cardClass}${bandClass(cardType)}" contenteditable="false">
     <div class="card-body">
-      <h3 class="card-title" contenteditable="false"><span contenteditable="true">CardTitle </span></h3>
     <div contenteditable="true">
+      <h3 class="card-title">CardTitle </h3>
       <p class="card-text">Content </p>
     </div>
     </div>
@@ -2845,8 +2845,8 @@ function generateIconCardCode(cardType) {
         ${iconHTML}
       </div>
       <div class="content-column">
-        <h3 class="card-title" contenteditable="false"><span contenteditable="true">CardTitle </span></h3>
       <div contenteditable="true">
+        <h3 class="card-title">CardTitle </h3>
         <p class="card-text">Content </p>
         </div>
       </div>
@@ -3594,8 +3594,8 @@ function updateCarouselIds(htmlString) {
     newTabContent.setAttribute("aria-labelledby", uniqueId);
 
     newTabContent.innerHTML = `
-<h3 contenteditable="false"><span contenteditable="true">HeaderforTab${tabIndex + 1} </span></h3>
 <div contenteditable="true">
+<h3>HeaderforTab${tabIndex + 1} </h3>
 <p>ContentforTab${tabIndex + 1} </p>
 </div>
 `;
@@ -3713,8 +3713,8 @@ function updateCarouselIds(htmlString) {
 
         newTabContent.innerHTML = `
         <div class="deletion-guard" contenteditable="true"></div>
-        <h3 contenteditable="false"><span contenteditable="true">HeaderforTab${tabIndex + 1} </span></h3>
         <div contenteditable="true">
+        <h3>HeaderforTab${tabIndex + 1} </h3>
         <p>ContentforTab${tabIndex + 1} </p>
         </div>
         <div class="deletion-guard" contenteditable="true"></div>`;
@@ -4324,8 +4324,8 @@ ${itemsHTML}
 </div>
 <div class="deletion-guard" contenteditable="true"></div>
 <div class="carousel-caption d-md-block" contenteditable="false">
-  <h3 contenteditable="false"><span contenteditable="true">Heading </span></h3>
 <div contenteditable="true">
+  <h3>Heading </h3>
   <p>Paragraph </p>
   </div>
 </div>
@@ -4425,8 +4425,8 @@ ${itemsHTML}
     slide.innerHTML = `
     <div class="deletion-guard" contenteditable="true"></div>
 <div class="text-carousel-content">
-  <h3 contenteditable="false"><span contenteditable="true">TextSlide${slideIndex + 1} </span></h3>
 <div contenteditable="true">
+  <h3>TextSlide${slideIndex + 1} </h3>
   <p>ContentTextSlide${slideIndex + 1} </p>
 </div>
 </div>
@@ -4549,6 +4549,14 @@ ${itemsHTML}
   // stale/first slides the runtime cleanup already locked down.
   containerClone.querySelectorAll('.text-carousel-content > div').forEach(el => {
     el.setAttribute('contenteditable', 'true');
+  });
+  // The runtime cleanup removes .deletion-guard from the first slide; restore them.
+  containerClone.querySelectorAll('.carousel-item').forEach(item => {
+    const content = item.querySelector('.text-carousel-content');
+    if (!content) return;
+    const mk = () => { const g = document.createElement('div'); g.className = 'deletion-guard'; g.setAttribute('contenteditable', 'true'); return g; };
+    if (!(content.previousElementSibling && content.previousElementSibling.classList.contains('deletion-guard'))) item.insertBefore(mk(), content);
+    if (!(content.nextElementSibling && content.nextElementSibling.classList.contains('deletion-guard'))) content.after(mk());
   });
 
   // Remove instruction paragraphs from the cloned container
@@ -5863,9 +5871,7 @@ function initializeTimelineSection() {
 '    <div class="timeline-content">\n' +
 '    <div contenteditable="true">\n' +
 '      <p class="timeline-date">Date ' + (i + 1) + '</p>\n' +
-'    </div>\n' +
-'      <h3 contenteditable="false"><span contenteditable="true">Title ' + (i + 1) + '</span></h3>\n' +
-'    <div contenteditable="true">\n' +
+'      <h3>Title ' + (i + 1) + '</h3>\n' +
 '      <p>Description.</p>\n' +
 '    </div></div>\n' +
 '  </div>'
@@ -5976,8 +5982,8 @@ function initializeHotspotSection() {
     var panelHtml = markers.map(function (m) {
       return (
 '    <div class="hotspot-panel" data-index="' + m.index + '" contenteditable="false">\n' +
-'      <h3 contenteditable="false"><span contenteditable="true">Marker ' + m.index + ' title</span></h3>\n' +
 '    <div contenteditable="true">\n' +
+'      <h3>Marker ' + m.index + ' title</h3>\n' +
 '      <p>Marker ' + m.index + ' description.</p>\n' +
 '    </div></div>'
       );
